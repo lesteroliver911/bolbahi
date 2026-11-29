@@ -20,11 +20,11 @@ Use **Chrome** for live voice. Every other part of the app works in any browser.
 
 ## Try it in 2 minutes
 
-1. At the bottom of the home screen, tap **Try it with sample data**, then **Step by step**. No microphone needed. Tap **Next** to fill in each line; the app stays quiet and every button works.
+1. Open **localhost:3000/meeting?demo=walk** for a sample meeting you step through. No microphone needed. Tap **Next** to fill in each line; the app stays quiet and every button works. (The sample is kept out of the app itself, so the home screen is what a bookkeeper would see.)
    The sample is a full meeting: attendance, money for each member, a question when two members share a name ("सुनीता देवी या सुनीता कुमारी?"), a spoken correction, a new loan, and the cash count (₹50 short). It ends on the summary with every balance updated.
-2. Open **Try it with sample data** again and pick **Let it listen**. This time the app listens to the whole room: members chat about tea and the rain, the bookkeeper calls out the money, and the app writes only the entries, leaves out the chatter, asks when a name is unclear, and speaks up when the room moves on while Pooja's instalment is ₹50 short. Same books at the end.
+2. Open **localhost:3000/meeting?demo=walk-assistant** for the same idea in assistant mode. This time the app listens to the whole room: members chat about tea and the rain, the bookkeeper calls out the money, and the app writes only the entries, leaves out the chatter, asks when a name is unclear, and speaks up when the room moves on while Pooja's instalment is ₹50 short. Same books at the end.
 3. Tap **En** in the header (next to **अ** for Hindi) to see and hear everything in English.
-4. Tap **Start meeting**, then the mic, and say for example (or tap **Let it listen** to have it hear the whole room):
+4. On the home screen, tap **Start meeting**, then the mic, and say for example (or tap **Let it listen** to have it hear the whole room). The keypad button next to the mic fills in the same entries by tap:
    - `गीता देवी नहीं आईं` or `Geeta Devi did not come` (attendance)
    - `सुनीता देवी, बचत सौ, किस्त पाँच सौ` or `Sunita Devi, savings 100, instalment 500`
    - `नहीं, पाँच सौ नहीं, साढ़े चार सौ` (correct the last amount)

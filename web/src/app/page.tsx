@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight, Ear, Mic } from "lucide-react";
-import { Card, Cover, Label, Page, Sheet } from "@/components/ui";
+import { Card, Cover, Label, Page } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Group, Health } from "@/lib/engine/types";
 import { dateEn, dateHi, inr } from "@/lib/format";
@@ -13,7 +13,6 @@ export default function Home() {
   const [group, setGroup] = useState<Group | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [err, setErr] = useState("");
-  const [sample, setSample] = useState(false);
 
   useEffect(() => {
     api.group().then((g) => { setGroup(g); api.health(g.id).then(setHealth); }).catch((e) => setErr(String(e.message)));
@@ -82,7 +81,7 @@ export default function Home() {
           </>
         )}
 
-        <Link href="/officer" className="mb-6 flex min-h-16 items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
+        <Link href="/officer" className="flex min-h-16 items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
           <Label hi="हमारे समूह का ग्रेड" en="Our group's grade"
             subHi={health?.improve ? `आगे बढ़ने के लिए: ${health.improve.hi}` : "बैंक और अधिकारी यही देखते हैं"}
             subEn={health?.improve ? `To move up: ${health.improve.en}` : "What banks and officers look at"} />
@@ -92,24 +91,8 @@ export default function Home() {
           </span>
         </Link>
 
-        <button onClick={() => setSample(true)} className="mx-auto block text-sm font-medium text-primary underline underline-offset-4">
-          {t("नमूना डेटा के साथ आज़माएँ", "Try it with sample data")}
-        </button>
       </Page>
 
-      {sample && (
-        <Sheet label={t("नमूना", "Sample")} title={t("नमूना बैठक", "Sample meeting")} onClose={() => setSample(false)}>
-          <p className="mb-3 text-sm text-muted">{t("पहले से लिखी बातें। हर बार “आगे” दबाकर अगली बात भरिए। माइक की ज़रूरत नहीं।", "Pre-written lines. Tap Next to fill in each one. No mic needed.")}</p>
-          <div className="grid gap-2">
-            <Link href="/meeting?demo=walk" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card">
-              <Mic size={20} className="shrink-0 text-primary" /><span className="flex-1 font-medium">{t("एक-एक करके", "Step by step")}</span><ChevronRight size={18} className="text-muted" />
-            </Link>
-            <Link href="/meeting?demo=walk-assistant" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card">
-              <Ear size={20} className="shrink-0 text-bahi" /><span className="flex-1 font-medium">{t("सुनने वाला सहायक", "Let it listen")}</span><ChevronRight size={18} className="text-muted" />
-            </Link>
-          </div>
-        </Sheet>
-      )}
     </>
   );
 }
