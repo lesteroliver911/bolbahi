@@ -18,6 +18,8 @@ import { S } from "@/lib/strings";
 import { speak, stopSpeaking, useListener, useVoice } from "@/lib/voice";
 
 const YES = /^(हाँ|हां|हा|haan|han|ha|yes|yeah)\b/i;
+/** "Everyone is here", said in the room. */
+const EVERYONE = /(सब|सभी|सारी|sab|everyone|everybody|all)\b.*(आ|हाज़िर|हाजिर|here|present|came)/i;
 /** Said on the attendance page to move on. */
 const DONE = /^(बस|बस इतना|हो गया|हो गई|आगे|आगे बढ़ो|आगे चलो|done|continue|next|that'?s all|that is all)[\s.!।]*$/i;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -123,6 +125,34 @@ export function MeetingScreen() {
     router.push(`/summary/${m.id}`);
   }, [router]);
 
+  /** Attendance page: one sentence marks who is absent and the page stays put. "Done" moves on.
+   *  From the listening assistant, anything that isn't about attendance is room chatter and is left out quietly. */
+  const attendanceLine = useCallback(async (m: Meeting, text: string, fromRoom: boolean) => {
+    if (DONE.test(text.trim())) { if (!fromRoom) voice.done(); finishRef.current(); return; }
+    setBusy(true);
+    try {
+      const r = await api.say(m.id, text, "attendance");
+      const g = groupRef.current;
+      const gone = r.kind === "attendance" && g ? g.members.filter((x) => !r.meeting.present_member_ids.includes(x.id)) : [];
+      // From the room, a sentence with no absent name only counts if it says everyone is here.
+      const roomChatter = fromRoom && gone.length === 0 && !EVERYONE.test(text);
+      if (r.kind === "attendance" && g && !roomChatter) {
+        setAbsent((prev) => [...new Set([...prev, ...gone.map((x) => x.id)])]);
+        setNotUnderstood(false);
+        setReply(gone.length
+          ? { hi: `${gone.map((x) => x.name_hi).join(", ")}: नहीं आईं। और नाम बोलिए, या “हो गया” कहिए।`, en: `${gone.map((x) => x.name_en).join(", ")}: marked absent. Say more names, or say "done".` }
+          : { hi: "सब आए हैं। “हो गया” कहिए या आगे बढ़िए।", en: `Everyone is here. Say "done" or tap continue.` });
+      } else if (fromRoom) {
+        setIgnored((x) => [...x, text]);
+      } else {
+        setNotUnderstood(true);
+        setReply({ hi: "नाम समझ नहीं आया। फिर बोलिए, या नाम दबाइए।", en: "Didn't catch a name. Say it again, or tap the name." });
+      }
+    } catch (e) { setToast({ hi: (e as Error).message, en: (e as Error).message }); }
+    finally { setBusy(false); if (!fromRoom) voice.done(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleText = useCallback(async (text: string, tapped = false) => {
     const m = meetingRef.current;
     if (!m || !text.trim()) return;
@@ -130,27 +160,7 @@ export function MeetingScreen() {
     setReply(null);
     if (YES.test(text.trim()) && m.cash_in_box !== null && !listenerRef.current?.on) { await close(m.cash_in_box); return; }
     // Attendance page: each sentence only marks who is absent. She moves on when she says "done" or taps continue.
-    if (!liveRef.current && !tapped && !demo && !walk) {
-      if (DONE.test(text.trim())) { voice.done(); finishRef.current(); return; }
-      setBusy(true);
-      try {
-        const r = await api.say(m.id, text, "attendance");
-        const g = groupRef.current;
-        if (r.kind === "attendance" && g) {
-          const gone = g.members.filter((x) => !r.meeting.present_member_ids.includes(x.id));
-          setAbsent((prev) => [...new Set([...prev, ...gone.map((x) => x.id)])]);
-          setNotUnderstood(false);
-          setReply(gone.length
-            ? { hi: `${gone.map((x) => x.name_hi).join(", ")}: नहीं आईं। और नाम बोलिए, या “हो गया” कहिए।`, en: `${gone.map((x) => x.name_en).join(", ")}: marked absent. Say more names, or say "done".` }
-            : { hi: "सब आए हैं। “हो गया” कहिए या आगे बढ़िए।", en: `Everyone is here. Say "done" or tap continue.` });
-        } else {
-          setNotUnderstood(true);
-          setReply({ hi: "नाम समझ नहीं आया। फिर बोलिए, या नाम दबाइए।", en: "Didn't catch a name. Say it again, or tap the name." });
-        }
-      } catch (e) { setToast({ hi: (e as Error).message, en: (e as Error).message }); }
-      finally { setBusy(false); voice.done(); }
-      return;
-    }
+    if (!liveRef.current && !tapped && !demo && !walk) { await attendanceLine(m, text, false); return; }
     setBusy(true);
     try { await show(await api.say(m.id, text, liveRef.current ? undefined : "attendance"), m); }
     catch (e) { setToast({ hi: (e as Error).message, en: (e as Error).message }); }
@@ -181,11 +191,13 @@ export function MeetingScreen() {
     if (!m || m.status !== "open") return;
     setHeard(text);
     setReply(null);
+    if (!liveRef.current && !demo && !walk) { await attendanceLine(m, text, true); return; }
     const r = await api.say(m.id, text, undefined, true);
     if (r.kind === "unknown") { setIgnored((x) => [...x, text]); setNotUnderstood(false); return; }
     await show(r, m, true);
     await nudgeAfter(r);
-  }, [show, nudgeAfter]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show, nudgeAfter, attendanceLine]);
 
   const listener = useListener(handleRoom);
   listenerRef.current = listener;
@@ -193,9 +205,13 @@ export function MeetingScreen() {
   const toggleAssistant = () => {
     if (listener.on) { listener.stop(); setAssistantView(false); return; }
     setAssistantView(true);
-    setLive(true);
+    assistantRef.current = true;
     listener.start();
-    say({ hi: "मैं बैठक सुन रही हूँ। कुछ छूटा तो बताऊँगी।", en: "I am listening to the meeting. I will tell you if something is missed." });
+    if (liveRef.current) say({ hi: "मैं बैठक सुन रही हूँ। कुछ छूटा तो बताऊँगी।", en: "I am listening to the meeting. I will tell you if something is missed." });
+    else {
+      setPrompt({ hi: "आज कौन नहीं आया? बस बोलिए, मैं सुन रही हूँ।", en: "Who did not come today? Just say it, I'm listening." });
+      say({ hi: "मैं बैठक सुन रही हूँ। पहले बताइए, आज कौन नहीं आया?", en: "I am listening. First, who did not come today?" });
+    }
   };
 
   // "Start meeting, let it listen": switch the listener on once the meeting is open.
