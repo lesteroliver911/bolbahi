@@ -1,0 +1,41 @@
+{
+  "_note": "Demo data for BolBahi. Seeded by POST /api/demo/reset and used by the UI mock. Money in integer rupees.",
+  "group": {
+    "id": "g01",
+    "name_hi": "प्रगति महिला स्वयं सहायता समूह",
+    "name_en": "Pragati Mahila Self-Help Group",
+    "village_hi": "सुंदरपुर, गया, बिहार",
+    "village_en": "Sundarpur, Gaya, Bihar",
+    "savings_per_meeting": 100,
+    "interest_pct_month": 1,
+    "bank_balance": 42000,
+    "members": [
+      { "id": "m01", "name_hi": "सुनीता देवी", "name_en": "Sunita Devi", "aliases": ["सुनीता", "sunita"], "role": "member", "savings_total": 2400, "loan_outstanding": 5000, "instalment": 500 },
+      { "id": "m02", "name_hi": "सुनीता कुमारी", "name_en": "Sunita Kumari", "aliases": ["सुनीता", "sunita"], "role": "member", "savings_total": 1800, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m03", "name_hi": "मीना देवी", "name_en": "Meena Devi", "aliases": ["मीना", "meena"], "role": "bookkeeper", "savings_total": 2400, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m04", "name_hi": "कमला देवी", "name_en": "Kamla Devi", "aliases": ["कमला", "kamla"], "role": "member", "savings_total": 2200, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m05", "name_hi": "रेखा कुमारी", "name_en": "Rekha Kumari", "aliases": ["रेखा", "rekha"], "role": "member", "savings_total": 2000, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m06", "name_hi": "लक्ष्मी देवी", "name_en": "Lakshmi Devi", "aliases": ["लक्ष्मी", "lakshmi", "laxmi"], "role": "member", "savings_total": 2400, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m07", "name_hi": "गीता देवी", "name_en": "Geeta Devi", "aliases": ["गीता", "geeta", "gita"], "role": "member", "savings_total": 2300, "loan_outstanding": 3000, "instalment": 300 },
+      { "id": "m08", "name_hi": "पूजा कुमारी", "name_en": "Pooja Kumari", "aliases": ["पूजा", "pooja", "puja"], "role": "member", "savings_total": 1900, "loan_outstanding": 6000, "instalment": 600 },
+      { "id": "m09", "name_hi": "सावित्री देवी", "name_en": "Savitri Devi", "aliases": ["सावित्री", "savitri"], "role": "member", "savings_total": 2400, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m10", "name_hi": "अनीता देवी", "name_en": "Anita Devi", "aliases": ["अनीता", "anita"], "role": "member", "savings_total": 2100, "loan_outstanding": 2000, "instalment": 250 },
+      { "id": "m11", "name_hi": "राधा देवी", "name_en": "Radha Devi", "aliases": ["राधा", "radha"], "role": "member", "savings_total": 2400, "loan_outstanding": 0, "instalment": 0 },
+      { "id": "m12", "name_hi": "उषा देवी", "name_en": "Usha Devi", "aliases": ["उषा", "usha"], "role": "member", "savings_total": 2400, "loan_outstanding": 0, "instalment": 0 }
+    ]
+  },
+  "history": [
+    { "date": "2026-06-10", "present": 11, "total": 12, "savings_paid": 11, "instalments_due": 4, "instalments_paid": 4, "collected": 2400, "closed_with_tally": true, "demand": 1650, "recovered": 1650, "lent": 0, "corpus": 58000 },
+    { "date": "2026-07-10", "present": 10, "total": 12, "savings_paid": 10, "instalments_due": 4, "instalments_paid": 3, "collected": 2050, "closed_with_tally": false, "demand": 1650, "recovered": 1400, "lent": 0, "corpus": 58000, "missed": { "m10": 250 } },
+    { "date": "2026-08-10", "present": 12, "total": 12, "savings_paid": 12, "instalments_due": 4, "instalments_paid": 4, "collected": 2850, "closed_with_tally": true, "demand": 1650, "recovered": 1650, "lent": 12000, "corpus": 58000 },
+    { "date": "2026-09-10", "present": 11, "total": 12, "savings_paid": 11, "instalments_due": 4, "instalments_paid": 3, "collected": 2300, "closed_with_tally": false, "demand": 1650, "recovered": 1350, "lent": 0, "corpus": 58000, "missed": { "m07": 300 } },
+    { "date": "2026-10-10", "present": 10, "total": 12, "savings_paid": 10, "instalments_due": 4, "instalments_paid": 4, "collected": 2650, "closed_with_tally": true, "demand": 1650, "recovered": 1650, "lent": 8000, "corpus": 58000 },
+    { "date": "2026-11-10", "present": 11, "total": 12, "savings_paid": 11, "instalments_due": 4, "instalments_paid": 3, "collected": 2400, "closed_with_tally": true, "demand": 1650, "recovered": 1400, "lent": 0, "corpus": 58000, "missed": { "m10": 250 } }
+  ],
+  "expected_health_before_demo": {
+    "lines": { "meetings": 10, "attendance": 9, "savings": 9, "lending": 5, "repayment": 18.4, "books": 16, "cash": 7 },
+    "score": 74,
+    "grade": "B",
+    "bank_ready": true
+  }
+}

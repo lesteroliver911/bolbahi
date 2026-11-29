@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+web/data/
+*.tsbuildinfo
+.DS_Store
+web/AGENTS.md
+AGENTS.md
+_internal/

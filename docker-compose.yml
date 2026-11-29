@@ -1,0 +1,17 @@
+# One command: docker compose up --build   →   http://localhost:3000
+# No .env file needed. The two keys are optional; without them everything works with the browser's own voice.
+services:
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    volumes:
+      - bolbahi-data:/data
+    restart: unless-stopped
+
+volumes:
+  bolbahi-data:

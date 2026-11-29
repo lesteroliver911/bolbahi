@@ -1,0 +1,33 @@
+{
+  "_note": "Unit cases for api/app/parser. Every case must pass in pytest.",
+  "numbers": [
+    ["सौ", 100], ["एक सौ", 100], ["पाँच सौ", 500], ["पांच सौ", 500], ["ढाई सौ", 250], ["डेढ़ सौ", 150],
+    ["सवा दो सौ", 225], ["साढ़े पाँच सौ", 550], ["पौने तीन सौ", 275], ["दस हज़ार", 10000], ["दस हजार", 10000],
+    ["डेढ़ हज़ार", 1500], ["ढाई हज़ार", 2500], ["बारह सौ", 1200], ["दो हज़ार पाँच सौ अस्सी", 2580],
+    ["तीस", 30], ["पचास", 50], ["पच्चीस", 25], ["निन्यानवे", 99], ["एक लाख", 100000],
+    ["500", 500], ["1,500", 1500], ["₹250", 250], ["250 रुपये", 250],
+    ["sau", 100], ["paanch sau", 500], ["dhai sau", 250], ["sawa do sau", 225], ["saadhe paanch sau", 550],
+    ["das hazaar", 10000], ["do hazaar paanch sau assi", 2580], ["tees", 30],
+    ["two hundred fifty", 250], ["one thousand five hundred", 1500]
+  ],
+  "names": [
+    { "text": "मीना", "expect_member_ids": ["m03"] },
+    { "text": "meena devi", "expect_member_ids": ["m03"] },
+    { "text": "सुनीता", "expect_member_ids": ["m01", "m02"], "ambiguous": true },
+    { "text": "सुनीता कुमारी", "expect_member_ids": ["m02"] },
+    { "text": "sunita devi", "expect_member_ids": ["m01"] },
+    { "text": "laxmi", "expect_member_ids": ["m06"] },
+    { "text": "पूजा", "expect_member_ids": ["m08"] },
+    { "text": "पार्वती", "expect_member_ids": [] }
+  ],
+  "intents": [
+    { "text": "geeta, bachat sau", "kind": "entries", "entries": [["m07", "savings", 100]] },
+    { "text": "Geeta, savings 100, instalment 300", "kind": "entries", "entries": [["m07", "savings", 100], ["m07", "repayment", 300]] },
+    { "text": "उषा, जुर्माना पचास", "kind": "entries", "entries": [["m12", "fine", 50]] },
+    { "text": "रेखा, तीन सौ", "kind": "question", "note": "amount without a type word that is not the savings amount asks savings or instalment" },
+    { "text": "राधा, सौ", "kind": "entries", "entries": [["m11", "savings", 100]], "note": "amount equals savings_per_meeting so it is savings" },
+    { "text": "नाम जोड़ो पार्वती देवी", "kind": "member_added" },
+    { "text": "cash in box 2630", "kind": "cash", "cash_in_box": 2630 },
+    { "text": "आज बारिश हो रही है", "kind": "unknown" }
+  ]
+}

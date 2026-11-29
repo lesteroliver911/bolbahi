@@ -1,0 +1,23 @@
+{
+  "about": "Sample meeting for assistant mode: the app listens to the whole room. Chatter is ignored, entries are written quietly, and the app speaks only to ask a question or to point out money that is short when the room moves on. Ends with the same books as demo-meeting.json.",
+  "steps": [
+    { "n": 1, "who": "bookkeeper", "hi": "सब आए हैं, बस कमला और रेखा नहीं आईं", "en": "Everyone is here, only Kamla and Rekha didn't come", "kind": "attendance" },
+    { "n": 2, "who": "member", "hi": "चलो जल्दी शुरू करते हैं", "en": "Come on, let's start quickly", "kind": "unknown" },
+    { "n": 3, "who": "bookkeeper", "hi": "सुनीता देवी, बचत सौ, किस्त पाँच सौ", "en": "Sunita Devi, savings 100, instalment 500", "kind": "entries" },
+    { "n": 4, "who": "member", "hi": "आज चाय किसने बनाई?", "en": "Who made the tea today?", "kind": "unknown" },
+    { "n": 5, "who": "bookkeeper", "hi": "मीना, बचत सौ", "en": "Meena, savings 100", "kind": "entries" },
+    { "n": 6, "who": "bookkeeper", "hi": "सुनीता, बचत सौ", "en": "Sunita, savings 100", "kind": "question" },
+    { "n": 7, "who": "member", "hi": "अरे बारिश शुरू हो गई", "en": "Oh, it has started raining", "kind": "unknown" },
+    { "n": 8, "who": "bookkeeper", "hi": "कुमारी", "en": "Kumari", "kind": "entries" },
+    { "n": 9, "who": "bookkeeper", "hi": "अनीता, बचत सौ, किस्त ढाई सौ", "en": "Anita, savings 100, instalment 250", "kind": "entries" },
+    { "n": 10, "who": "member", "hi": "रेखा की बेटी की शादी कब है?", "en": "When is Rekha's daughter's wedding?", "kind": "unknown" },
+    { "n": 11, "who": "bookkeeper", "hi": "गीता, बचत सौ, किस्त तीन सौ, ब्याज तीस", "en": "Geeta, savings 100, instalment 300, interest 30", "kind": "entries" },
+    { "n": 12, "who": "bookkeeper", "hi": "पूजा, बचत सौ, किस्त साढ़े पाँच सौ", "en": "Pooja, savings 100, instalment 550", "kind": "entries" },
+    { "n": 13, "who": "bookkeeper", "hi": "लक्ष्मी, सावित्री, राधा, उषा, सबकी बचत सौ सौ", "en": "Lakshmi, Savitri, Radha, Usha, savings 100 each", "kind": "entries", "nudge_member": "m08" },
+    { "n": 14, "who": "member", "hi": "पूजा बाकी पैसे अगली बार देगी", "en": "Pooja will give the rest next time", "kind": "unknown" },
+    { "n": 15, "who": "bookkeeper", "hi": "समूह ने लक्ष्मी को दस हज़ार का लोन दिया, दस महीने के लिए", "en": "The group gave Lakshmi a loan of 10,000 for 10 months", "kind": "loan" },
+    { "n": 16, "who": "bookkeeper", "hi": "डिब्बे में दो हज़ार पाँच सौ अस्सी रुपये हैं", "en": "There are 2,580 rupees in the box", "kind": "cash" }
+  ],
+  "close": { "cash_in_box": 2580 },
+  "nudge_hi": "पूजा कुमारी: किस्त ₹600 होनी थी, ₹550 आई।"
+}

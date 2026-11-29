@@ -1,0 +1,40 @@
+{
+  "_note": "Sample groups for the block view on the officer screen. Invented data, six months each, graded by the same sheet as the live group. Money in integer rupees.",
+  "groups": [
+    {
+      "id": "s01", "name_hi": "एकता महिला समूह", "name_en": "Ekta Mahila SHG", "village_hi": "सुंदरपुर", "village_en": "Sundarpur",
+      "members": 12, "loans_outstanding": 38000, "overdue": 0,
+      "period": { "required": 6, "held": 6, "tallied": 6, "attendance": 69, "member_slots": 72, "savings_paid": 7000, "savings_due": 7200, "lent": 36000, "avg_corpus": 64000, "demand": 15600, "recovered": 15600 }
+    },
+    {
+      "id": "s02", "name_hi": "ज्योति महिला समूह", "name_en": "Jyoti Mahila SHG", "village_hi": "रामपुर", "village_en": "Rampur",
+      "members": 11, "loans_outstanding": 21000, "overdue": 900,
+      "period": { "required": 6, "held": 6, "tallied": 5, "attendance": 58, "member_slots": 66, "savings_paid": 5900, "savings_due": 6600, "lent": 30000, "avg_corpus": 49000, "demand": 10800, "recovered": 9900 }
+    },
+    {
+      "id": "s03", "name_hi": "लक्ष्मी महिला समूह", "name_en": "Lakshmi Mahila SHG", "village_hi": "बेलागंज", "village_en": "Belaganj",
+      "members": 14, "loans_outstanding": 52000, "overdue": 6400,
+      "period": { "required": 6, "held": 5, "tallied": 2, "attendance": 51, "member_slots": 70, "savings_paid": 5200, "savings_due": 8400, "lent": 12000, "avg_corpus": 71000, "demand": 21000, "recovered": 14600 }
+    },
+    {
+      "id": "s04", "name_hi": "सरस्वती महिला समूह", "name_en": "Saraswati Mahila SHG", "village_hi": "चाकंद", "village_en": "Chakand",
+      "members": 10, "loans_outstanding": 9000, "overdue": 0,
+      "period": { "required": 6, "held": 6, "tallied": 6, "attendance": 56, "member_slots": 60, "savings_paid": 5800, "savings_due": 6000, "lent": 10000, "avg_corpus": 41000, "demand": 5400, "recovered": 5400 }
+    },
+    {
+      "id": "s05", "name_hi": "दुर्गा महिला समूह", "name_en": "Durga Mahila SHG", "village_hi": "खिजरसराय", "village_en": "Khizarsarai",
+      "members": 13, "loans_outstanding": 44000, "overdue": 11200,
+      "period": { "required": 6, "held": 3, "tallied": 0, "attendance": 24, "member_slots": 39, "savings_paid": 2300, "savings_due": 7800, "lent": 5000, "avg_corpus": 58000, "demand": 19200, "recovered": 8000 }
+    },
+    {
+      "id": "s06", "name_hi": "गंगा महिला समूह", "name_en": "Ganga Mahila SHG", "village_hi": "टिकारी", "village_en": "Tikari",
+      "members": 12, "loans_outstanding": 30000, "overdue": 2800,
+      "period": { "required": 6, "held": 6, "tallied": 4, "attendance": 63, "member_slots": 72, "savings_paid": 6500, "savings_due": 7200, "lent": 42000, "avg_corpus": 55000, "demand": 13800, "recovered": 11000 }
+    },
+    {
+      "id": "s07", "name_hi": "उजाला महिला समूह", "name_en": "Ujala Mahila SHG", "village_hi": "मानपुर", "village_en": "Manpur",
+      "members": 15, "loans_outstanding": 17000, "overdue": 1000,
+      "period": { "required": 6, "held": 5, "tallied": 3, "attendance": 60, "member_slots": 75, "savings_paid": 7000, "savings_due": 9000, "lent": 16000, "avg_corpus": 66000, "demand": 9600, "recovered": 8600 }
+    }
+  ]
+}

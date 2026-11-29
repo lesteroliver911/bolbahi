@@ -1,0 +1,175 @@
+{
+  "_note": "Scripted demo meeting. 'Play sample meeting' runs these steps in order. Backend tests assert every 'expect'. Amounts in integer rupees. speak_text uses digits without commas.",
+  "steps": [
+    { "n": 1, "action": "reset" },
+    { "n": 2, "action": "open_meeting", "expect": { "status": "open", "entries": 0 } },
+    {
+      "n": 3, "action": "utterance",
+      "utterance_hi": "सब आए हैं, बस कमला और रेखा नहीं आईं",
+      "utterance_roman": "sab aaye hain, bas Kamla aur Rekha nahi aayin",
+      "utterance_en": "Everyone is here, only Kamla and Rekha didn't come",
+      "expect": {
+        "kind": "attendance",
+        "present_member_ids": ["m01", "m02", "m03", "m06", "m07", "m08", "m09", "m10", "m11", "m12"],
+        "speak_text_hi": "10 सदस्य हाज़िर, 2 नहीं आईं: कमला देवी, रेखा कुमारी।"
+      }
+    },
+    {
+      "n": 4, "action": "utterance",
+      "utterance_hi": "सुनीता देवी, बचत सौ, किस्त पाँच सौ",
+      "utterance_roman": "Sunita Devi, bachat sau, kist paanch sau",
+      "utterance_en": "Sunita Devi, savings 100, instalment 500",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m01", "type": "savings", "amount": 100 }, { "member_id": "m01", "type": "repayment", "amount": 500 } ],
+        "speak_text_hi": "सुनीता देवी: बचत ₹100, किस्त ₹500। बाकी लोन ₹4500।"
+      }
+    },
+    {
+      "n": 5, "action": "utterance",
+      "utterance_hi": "मीना, बचत सौ",
+      "utterance_roman": "Meena, bachat sau",
+      "utterance_en": "Meena, savings 100",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m03", "type": "savings", "amount": 100 } ],
+        "speak_text_hi": "मीना देवी: बचत ₹100।"
+      }
+    },
+    {
+      "n": 6, "action": "utterance",
+      "utterance_hi": "सुनीता, बचत सौ",
+      "utterance_roman": "Sunita, bachat sau",
+      "utterance_en": "Sunita, savings 100",
+      "expect": {
+        "kind": "question",
+        "question_option_member_ids": ["m01", "m02"],
+        "speak_text_hi": "सुनीता देवी या सुनीता कुमारी?"
+      }
+    },
+    {
+      "n": 7, "action": "utterance",
+      "utterance_hi": "कुमारी",
+      "utterance_roman": "Kumari",
+      "utterance_en": "Kumari",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m02", "type": "savings", "amount": 100 } ],
+        "speak_text_hi": "सुनीता कुमारी: बचत ₹100।"
+      }
+    },
+    {
+      "n": 8, "action": "utterance",
+      "utterance_hi": "अनीता, बचत सौ, किस्त ढाई सौ",
+      "utterance_roman": "Anita, bachat sau, kist dhai sau",
+      "utterance_en": "Anita, savings 100, instalment 250",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m10", "type": "savings", "amount": 100 }, { "member_id": "m10", "type": "repayment", "amount": 250 } ],
+        "speak_text_hi": "अनीता देवी: बचत ₹100, किस्त ₹250। बाकी लोन ₹1750।"
+      }
+    },
+    {
+      "n": 9, "action": "utterance",
+      "utterance_hi": "गीता, बचत सौ, किस्त तीन सौ, ब्याज तीस",
+      "utterance_roman": "Geeta, bachat sau, kist teen sau, byaj tees",
+      "utterance_en": "Geeta, savings 100, instalment 300, interest 30",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m07", "type": "savings", "amount": 100 }, { "member_id": "m07", "type": "repayment", "amount": 300 }, { "member_id": "m07", "type": "interest", "amount": 30 } ],
+        "speak_text_hi": "गीता देवी: बचत ₹100, किस्त ₹300, ब्याज ₹30। बाकी लोन ₹2700।"
+      }
+    },
+    {
+      "n": 10, "action": "utterance",
+      "utterance_hi": "पूजा, बचत सौ, किस्त छह सौ",
+      "utterance_roman": "Pooja, bachat sau, kist chhah sau",
+      "utterance_en": "Pooja, savings 100, instalment 600",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m08", "type": "savings", "amount": 100 }, { "member_id": "m08", "type": "repayment", "amount": 600 } ],
+        "speak_text_hi": "पूजा कुमारी: बचत ₹100, किस्त ₹600। बाकी लोन ₹5400।"
+      }
+    },
+    {
+      "n": 11, "action": "utterance",
+      "utterance_hi": "नहीं, छह सौ नहीं, साढ़े पाँच सौ",
+      "utterance_roman": "nahi, chhah sau nahi, saadhe paanch sau",
+      "utterance_en": "No, not 600, 550",
+      "expect": {
+        "kind": "correction",
+        "entries_updated": [ { "member_id": "m08", "type": "repayment", "amount": 550 } ],
+        "speak_text_hi": "ठीक किया। पूजा कुमारी: किस्त ₹550। बाकी लोन ₹5450।"
+      }
+    },
+    {
+      "n": 12, "action": "utterance",
+      "utterance_hi": "लक्ष्मी, सावित्री, राधा, उषा, सबकी बचत सौ सौ",
+      "utterance_roman": "Lakshmi, Savitri, Radha, Usha, sabki bachat sau sau",
+      "utterance_en": "Lakshmi, Savitri, Radha, Usha, savings 100 each",
+      "expect": {
+        "kind": "entries",
+        "entries_added": [ { "member_id": "m06", "type": "savings", "amount": 100 }, { "member_id": "m09", "type": "savings", "amount": 100 }, { "member_id": "m11", "type": "savings", "amount": 100 }, { "member_id": "m12", "type": "savings", "amount": 100 } ],
+        "speak_text_hi": "लक्ष्मी देवी, सावित्री देवी, राधा देवी, उषा देवी: बचत ₹100 हर एक।"
+      }
+    },
+    {
+      "n": 13, "action": "utterance",
+      "utterance_hi": "समूह ने लक्ष्मी को दस हज़ार का लोन दिया, दस महीने के लिए",
+      "utterance_roman": "samooh ne Lakshmi ko das hazaar ka loan diya, das mahine ke liye",
+      "utterance_en": "The group gave Lakshmi a loan of 10,000 for 10 months",
+      "expect": {
+        "kind": "loan",
+        "entries_added": [ { "member_id": "m06", "type": "loan_disbursed", "amount": 10000, "months": 10 } ],
+        "decision_hi": "लक्ष्मी देवी को ₹10000 का लोन 10 महीने के लिए दिया गया।",
+        "speak_text_hi": "लक्ष्मी देवी को ₹10000 का लोन, 10 महीने। किस्त ₹1000।"
+      }
+    },
+    {
+      "n": 14, "action": "utterance",
+      "utterance_hi": "क्या बाकी है?",
+      "utterance_roman": "Kya baki hai?",
+      "utterance_en": "What is left?",
+      "expect": {
+        "kind": "check",
+        "speak_text_hi": "2 बातें बाकी हैं। पूजा कुमारी: किस्त ₹600 होनी थी, ₹550 आई। डिब्बा गिनना बाकी है।"
+      }
+    },
+    {
+      "n": 15, "action": "utterance",
+      "utterance_hi": "डिब्बे में दो हज़ार पाँच सौ अस्सी रुपये हैं",
+      "utterance_roman": "dibbe mein do hazaar paanch sau assi rupaye hain",
+      "utterance_en": "There are 2,580 rupees in the box",
+      "expect": {
+        "kind": "cash",
+        "cash_in_box": 2580,
+        "speak_text_hi": "डिब्बे में ₹2580। होना चाहिए ₹2630। अंतर ₹50 कम।"
+      }
+    },
+    { "n": 16, "action": "close", "body": { "cash_in_box": 2580 } }
+  ],
+  "final": {
+    "totals": { "savings": 1000, "repayment": 1600, "interest": 30, "fine": 0, "collected": 2630, "disbursed": 10000 },
+    "cash_in_box": 2580,
+    "difference": -50,
+    "bank_balance": 32000,
+    "members": {
+      "m01": { "savings_total": 2500, "loan_outstanding": 4500, "instalment": 500 },
+      "m02": { "savings_total": 1900, "loan_outstanding": 0, "instalment": 0 },
+      "m03": { "savings_total": 2500, "loan_outstanding": 0, "instalment": 0 },
+      "m04": { "savings_total": 2200, "loan_outstanding": 0, "instalment": 0 },
+      "m05": { "savings_total": 2000, "loan_outstanding": 0, "instalment": 0 },
+      "m06": { "savings_total": 2500, "loan_outstanding": 10000, "instalment": 1000 },
+      "m07": { "savings_total": 2400, "loan_outstanding": 2700, "instalment": 300 },
+      "m08": { "savings_total": 2000, "loan_outstanding": 5450, "instalment": 600 },
+      "m09": { "savings_total": 2500, "loan_outstanding": 0, "instalment": 0 },
+      "m10": { "savings_total": 2200, "loan_outstanding": 1750, "instalment": 250 },
+      "m11": { "savings_total": 2500, "loan_outstanding": 0, "instalment": 0 },
+      "m12": { "savings_total": 2500, "loan_outstanding": 0, "instalment": 0 }
+    },
+    "present_count": 10,
+    "decisions_count": 1,
+    "health_after_close": { "score": 79, "grade": "B", "bank_ready": true },
+    "gaps": ["instalment:m08", "cash_mismatch:"]
+  }
+}

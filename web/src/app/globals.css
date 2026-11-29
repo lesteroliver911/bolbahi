@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f6f6f8;
+  --color-surface: #ffffff;
+  --color-ink: #1b1f3b;
+  --color-muted: #5b6077;
+  --color-line: #e3e4ec;
+  --color-primary: #2b3a8c;
+  --color-primary-soft: #e9ebf8;
+  --color-bahi: #7a1f2b;
+  --color-bahi-soft: #f8ecee;
+  --color-accent: #e8a317;
+  --color-accent-soft: #fdf3dc;
+  --color-ok: #2f7a4f;
+  --color-ok-soft: #e4f2ea;
+  --color-danger: #b83a0a;
+  --color-danger-soft: #fdebe1;
+  --color-warning: #8a5300;
+  --font-sans: "Mukta", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+
+  /* One small type scale: 13 caption, 14 secondary, 16 body, 18 card title, 20 screen title, 24 key numbers. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --shadow-card: 0 1px 2px rgb(16 18 40 / 0.06);
+  --shadow-dock: 0 -2px 12px rgb(16 18 40 / 0.08);
+}
+
+html, body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+body { font-size: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-weight: 600; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* App bar: white, with a thin maroon band for the brand. */
+.cover { background: var(--color-surface); color: var(--color-ink); border-top: 3px solid var(--color-bahi); border-bottom: 1px solid var(--color-line); }
+
+/* Faint ruled lines behind entry rows. */
+.ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 39px, var(--color-line) 39px 40px); }
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(43,58,140,.4); } 100% { box-shadow: 0 0 0 18px rgba(43,58,140,0); } }
+.listening { animation: pulse-ring 1.2s ease-out infinite; }
+
+@keyframes ink-in { from { background-color: var(--color-accent-soft); } to { background-color: var(--color-surface); } }
+.ink-in { animation: ink-in 1.6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .listening, .ink-in { animation: none; }
+}
+
+@media print {
+  body { background: #fff; font-size: 12pt; }
+  .no-print { display: none !important; }
+  .cover { background: #fff; color: #000; border-top: 0; border-bottom: 2px solid #000; }
+  .print-card { break-inside: avoid; }
+}
