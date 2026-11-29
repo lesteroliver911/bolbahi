@@ -2,15 +2,12 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Download, Home, MessageCircle, Printer, Volume2 } from "lucide-react";
-import { buttonClass, Cover, Page } from "@/components/ui";
+import { buttonClass, Cover, Page, Tabs } from "@/components/ui";
 import { api } from "@/lib/api";
-import type { CloseResult, EntryType, Group, MemberSummary } from "@/lib/engine/types";
-import { TYPE_HI } from "@/lib/engine/types";
+import type { CloseResult, Group, MemberSummary } from "@/lib/engine/types";
 import { dateEn, dateHi, inr } from "@/lib/format";
 import { useLang } from "@/lib/lang";
 import { speak } from "@/lib/voice";
-
-const EN: Record<EntryType, string> = { savings: "savings", repayment: "instalment", interest: "interest", fine: "fine", loan_disbursed: "new loan" };
 
 export default function Summary({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -19,6 +16,7 @@ export default function Summary({ params }: { params: Promise<{ id: string }> })
   const [group, setGroup] = useState<Group | null>(null);
   const [sums, setSums] = useState<Record<string, MemberSummary>>({});
   const [err, setErr] = useState("");
+  const [tab, setTab] = useState<"meeting" | "members">("meeting");
 
   useEffect(() => {
     (async () => {
@@ -44,7 +42,9 @@ export default function Summary({ params }: { params: Promise<{ id: string }> })
       <Cover back="/" kicker={name(group)}
         title={t(`बैठक पूरी हुई, ${dateHi(m.date)}`, `Meeting complete, ${dateEn(m.date)}`)}
         sub={t(`${group.members.length} में से ${m.present_member_ids.length} हाज़िर`, `${m.present_member_ids.length} of ${group.members.length} present`)} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: "meeting", hi: "बैठक", en: "Meeting" }, { id: "members", hi: "सदस्य", en: "Members" }]} />
       <Page>
+        <div className={tab === "meeting" ? "" : "hidden print:block"}>
         <section className={card}>
           <div className="grid grid-cols-3 divide-x divide-line">
             {[{ v: tot.savings, hi: "बचत", en: "Savings" }, { v: tot.repayment, hi: "किस्त", en: "Instalments" }, { v: tot.interest, hi: "ब्याज", en: "Interest" }].map((x) => (
@@ -83,54 +83,50 @@ export default function Summary({ params }: { params: Promise<{ id: string }> })
           </section>
         )}
 
-        <h2 className="mt-6 text-lg">{t("सदस्यों का हिसाब", "Member balances")}</h2>
-        <p className="mb-3 text-sm text-muted">{t("स्पीकर दबाकर हिसाब सुनाइए, या WhatsApp पर भेजिए।", "Tap the speaker to read a balance aloud, or send it on WhatsApp.")}</p>
-        <section className={`${card} overflow-hidden`}>
-          <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 border-b border-line bg-bg px-4 py-2 text-xs font-medium text-muted">
-            <span>{t("सदस्य", "Member")}</span><span className="w-[76px] text-right">{t("कुल बचत", "Savings")}</span><span className="w-[76px] text-right">{t("बाकी लोन", "Loan left")}</span>
-          </div>
-          {group.members.map((mem) => {
-            const s = sums[mem.id];
-            const mine = m.entries.filter((e) => e.member_id === mem.id);
-            const off = !m.present_member_ids.includes(mem.id);
-            return (
-              <div key={mem.id} className="print-card border-b border-line px-4 py-3 last:border-b-0">
-                <div className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-3">
-                  <span className="min-w-0 text-base font-medium">{name(mem)}</span>
-                  <span className="num w-[76px] text-right text-base font-bold">{inr(mem.savings_total)}</span>
-                  <span className={`num w-[76px] text-right text-base font-bold ${mem.loan_outstanding ? "" : "text-muted/60"}`}>{mem.loan_outstanding ? inr(mem.loan_outstanding) : "—"}</span>
-                </div>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                  <span className="text-sm text-muted">
-                    {off ? t("आज नहीं आईं", "Absent today") : mine.length
-                      ? `${t("आज", "Today")}: ${mine.map((e) => `${t(TYPE_HI[e.type], EN[e.type])} ${inr(e.amount)}`).join(", ")}`
-                      : t("आज कुछ जमा नहीं", "Nothing paid today")}
-                  </span>
-                  <span className="no-print flex shrink-0 gap-1">
-                    <button onClick={() => s && speak(t(s.speak_text_hi, s.text_en), lang)} aria-label={`${mem.name_en}: ${t("सुनें", "Play")}`} className="grid h-11 w-11 place-items-center rounded-full text-primary hover:bg-primary-soft"><Volume2 size={20} /></button>
-                    {s && <a href={`https://wa.me/?text=${encodeURIComponent(t(s.share_text_hi, s.text_en))}`} target="_blank" rel="noreferrer" aria-label={`${mem.name_en}: WhatsApp`} className="grid h-11 w-11 place-items-center rounded-full text-ok hover:bg-ok-soft"><MessageCircle size={20} /></a>}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </section>
-
-        <h2 className="mb-3 mt-6 text-lg">{t("बैठक का ब्योरा", "Minutes")}</h2>
+        <h2 className="mb-2 text-lg">{t("बैठक का ब्योरा", "Minutes")}</h2>
         <section className={`${card} p-4`}>
           <p className="text-base leading-relaxed">{t(rep.minutes_hi, rep.minutes_en)}</p>
         </section>
 
-        <Link href="/" className={buttonClass("primary", "no-print mt-6 w-full")}><Home size={20} /> {t("होम पर जाएँ", "Back to home")}</Link>
-
-        <div className="no-print mt-6 border-t border-line pt-4">
+        <div className="no-print mt-2">
           <p className="mb-2 text-sm text-muted">{t("अधिकारी और LokOS में भरने के लिए", "For officers and LokOS data entry")}</p>
           <div className="grid grid-cols-2 gap-2">
             <a href={api.csvUrl(id)} className={buttonClass("secondary")}><Download size={18} /> CSV</a>
             <button onClick={() => window.print()} className={buttonClass("secondary")}><Printer size={18} /> {t("प्रिंट", "Print")}</button>
           </div>
-          <p className="mt-2 text-xs text-muted">{t("CSV, LokOS बैठक के क्रम में है। यह LokOS की आधिकारिक इम्पोर्ट फ़ाइल नहीं है।", "The CSV is arranged in LokOS meeting order. It is not an official LokOS import file.")}</p>
         </div>
+        </div>
+
+        <div className={tab === "members" ? "" : "hidden print:block"}>
+        <p className="mb-3 text-sm text-muted">{t("स्पीकर दबाकर हिसाब सुनाइए, या WhatsApp पर भेजिए।", "Tap the speaker to hear a balance, or send it on WhatsApp.")}</p>
+        <section className={`${card} overflow-hidden`}>
+          <div className="grid grid-cols-[1fr_68px_68px_76px] gap-x-2 border-b border-line bg-bg px-4 py-2 text-xs font-medium text-muted">
+            <span>{t("सदस्य", "Member")}</span><span className="text-right">{t("बचत", "Savings")}</span><span className="text-right">{t("बाकी लोन", "Loan left")}</span><span />
+          </div>
+          {group.members.map((mem) => {
+            const s = sums[mem.id];
+            const off = !m.present_member_ids.includes(mem.id);
+            return (
+              <div key={mem.id} className="print-card grid grid-cols-[1fr_68px_68px_76px] items-center gap-x-2 border-b border-line px-4 py-1.5 last:border-b-0">
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate text-sm font-medium">{name(mem)}</span>
+                  {off && <span className="block text-xs text-muted">{t("नहीं आईं", "Absent")}</span>}
+                </span>
+                <span className="num text-right text-sm font-bold">{inr(mem.savings_total)}</span>
+                <span className={`num text-right text-sm font-bold ${mem.loan_outstanding ? "" : "text-muted/60"}`}>{mem.loan_outstanding ? inr(mem.loan_outstanding) : "—"}</span>
+                <span className="no-print flex justify-end gap-0.5">
+                  <button onClick={() => s && speak(t(s.speak_text_hi, s.text_en), lang)} aria-label={`${mem.name_en}: ${t("सुनें", "Play")}`} className="grid h-10 w-9 place-items-center rounded-full text-primary hover:bg-primary-soft"><Volume2 size={18} /></button>
+                  {s && <a href={`https://wa.me/?text=${encodeURIComponent(t(s.share_text_hi, s.text_en))}`} target="_blank" rel="noreferrer" aria-label={`${mem.name_en}: WhatsApp`} className="grid h-10 w-9 place-items-center rounded-full text-ok hover:bg-ok-soft"><MessageCircle size={18} /></a>}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+
+        </div>
+
+        <Link href="/" className={buttonClass("primary", "no-print mt-4 w-full")}><Home size={20} /> {t("होम पर जाएँ", "Back to home")}</Link>
+
       </Page>
     </>
   );

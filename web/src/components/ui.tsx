@@ -92,3 +92,22 @@ export function Label({ hi, en, subHi, subEn, light = false }: { hi: string; en:
 export const Page = ({ children, wide = false }: { children: ReactNode; wide?: boolean }) => (
   <main className={`mx-auto w-full ${wide ? "max-w-4xl" : "max-w-md"} px-4 pb-10 pt-4`}>{children}</main>
 );
+
+/** Pill tabs that stay under the page header. */
+export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; hi: string; en: string }[]; value: T; onChange: (v: T) => void }) {
+  const { t } = useLang();
+  return (
+    <div className="no-print sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
+      <div className="mx-auto max-w-md px-4 py-2">
+        <div role="tablist" className="grid gap-1 rounded-full border border-line bg-surface p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
+          {tabs.map((x) => (
+            <button key={x.id} role="tab" aria-selected={value === x.id} onClick={() => { onChange(x.id); window.scrollTo({ top: 0 }); }}
+              className={`h-9 rounded-full text-sm font-medium transition-colors ${value === x.id ? "bg-primary text-white" : "text-muted"}`}>
+              {t(x.hi, x.en)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
