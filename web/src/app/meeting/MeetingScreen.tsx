@@ -63,6 +63,8 @@ export function MeetingScreen() {
   const [demoState, setDemoState] = useState<"off" | "running" | "paused">(demo ? "running" : "off");
   const [assistantView, setAssistantView] = useState(assistantDemo); // the room is being listened to
   const [walkI, setWalkI] = useState(0); // next sample line in click-through mode
+  const assistantRef = useRef(assistantDemo); // only the assistant talks back; step by step stays quiet
+  assistantRef.current = assistantView;
   const [ignored, setIgnored] = useState<string[]>([]); // sentences the assistant heard and left alone
   const lastMember = useRef<string | null>(null);
   const nudged = useRef(new Set<string>());
@@ -104,7 +106,7 @@ export function MeetingScreen() {
     // The assistant listens to a room full of people: it only speaks to ask, to answer "what's left?",
     // to read the attendance and the cash count, never to read back each entry.
     const speakIt = !quiet || ["question", "check", "cash", "attendance"].includes(r.kind);
-    if (speakIt && !walk) await say({ hi: r.speak_text_hi + (tail ? "" : ` ${next.hi}`), en: r.display_en + (tail ? "" : ` ${next.en}`) });
+    if (speakIt && !walk && assistantRef.current) await say({ hi: r.speak_text_hi + (tail ? "" : ` ${next.hi}`), en: r.display_en + (tail ? "" : ` ${next.en}`) });
     if (r.kind === "check" && demo) setGaps(null); // the sample meeting moves on by itself
   }, [say, demo, walk]);
 
@@ -130,7 +132,7 @@ export function MeetingScreen() {
   }, [show, close]);
 
   const voice = useVoice(handleText, (n) => {
-    if (n >= 2) { setTapMode(true); say({ hi: S.voiceFailed, en: "I could not hear you. Use the buttons below." }); setTapFor(""); }
+    if (n >= 2) { setTapMode(true); setTapFor(""); }
   });
   /** After entries for a new member, speak up if the member before her is short. */
   const nudgeAfter = useCallback(async (r: ParseResult) => {
@@ -219,7 +221,7 @@ export function MeetingScreen() {
       const m = await api.openMeeting(g.id);
       setGroup(g); setMeeting(m);
       if (m.entries.length) { setLive(true); setPrompt({ hi: S.next, en: S.nextEn }); }
-      else if (!listenStart) say({ hi: S.askAbsent, en: S.askAbsentEn });
+      // Step by step is quiet: the prompt is on screen.
     })().catch((e) => setToast({ hi: String(e.message), en: String(e.message) }));
   }, [demo, walk, say, listenStart]);
 
@@ -258,8 +260,7 @@ export function MeetingScreen() {
         if (!ctl.stopped) router.push(`/summary/${m.id}`);
         return;
       }
-      say({ hi: S.askAbsent, en: S.askAbsentEn });
-      await sleep(1800);
+      await sleep(1200);
       for (const step of demoScript.steps as Step[]) {
         if (ctl.stopped) return;
         await pause();
