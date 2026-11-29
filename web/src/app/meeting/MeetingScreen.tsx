@@ -6,7 +6,7 @@ import { EntryCard } from "@/components/EntryCard";
 import { NumberPad } from "@/components/NumberPad";
 import { TapSheet } from "@/components/TapSheet";
 import type { TapResult } from "@/components/TapSheet";
-import { Bi, Button, Label, Sheet } from "@/components/ui";
+import { Bi, Button, Sheet } from "@/components/ui";
 import { api } from "@/lib/api";
 import demoScript from "@/data/demo-meeting.json";
 import assistantScript from "@/data/demo-assistant.json";
@@ -340,15 +340,24 @@ export function MeetingScreen() {
     voice.error === "not-allowed" ? { hi: "माइक की अनुमति नहीं है।", en: "Microphone permission is blocked." } :
     { hi: `माइक में दिक्कत: ${voice.error}`, en: `Mic error: ${voice.error}` };
 
+  const recorded = presentMembers.filter((m) => doneIds.has(m.id)).length;
+  const pct = presentMembers.length ? Math.round((recorded / presentMembers.length) * 100) : 0;
+  const pill = "flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium disabled:opacity-50";
+
   const dock = (
-    <div className="no-print fixed inset-x-0 bottom-0 z-30 rounded-t-2xl border-t border-line bg-surface shadow-dock">
+    <div className="no-print fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-line bg-surface shadow-dock">
       <div className="mx-auto max-w-md px-4 pb-4 pt-3">
         {errText && <p className="mb-2 rounded-control bg-danger-soft px-3 py-1.5 text-sm font-medium text-danger">{t(errText.hi, errText.en)}</p>}
+        {listener.error && listener.error !== "aborted" && (
+          <p className="mb-2 rounded-control bg-danger-soft px-3 py-1.5 text-sm font-medium text-danger">
+            {listener.error === "network" ? t("इंटरनेट देखिए, आवाज़ की सेवा तक नहीं पहुँचे।", "Check the internet: the speech service could not be reached.") : t(`माइक में दिक्कत: ${listener.error}`, `Mic error: ${listener.error}`)}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1" aria-live="polite">
             {assistantView && (
-              <p className="mb-1 flex items-center gap-1.5 text-sm font-medium text-bahi">
-                <Ear size={16} /> {listener.state === "held" ? t("सहायक बोल रहा है", "Assistant is speaking") : t("सहायक बैठक सुन रहा है", "Assistant is listening to the meeting")}
+              <p className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold text-bahi">
+                <Ear size={14} /> {listener.state === "held" ? t("सहायक बोल रहा है", "Assistant is speaking") : t("बैठक सुन रहा है", "Listening to the meeting")}
               </p>
             )}
             {assistantView && listener.interim ? (
@@ -357,76 +366,54 @@ export function MeetingScreen() {
               <p className="text-base font-medium text-primary">{voice.interim || t(S.listening.hi, S.listening.en)}</p>
             ) : heard || reply ? (
               <>
-                {heard && !assistantView && <p className="text-xs text-muted">{t("आपने कहा", "You said")}</p>}
-                {heard && <p className="text-base font-medium">{heard}</p>}
-                {reply && <p className={`mt-1 text-sm ${notUnderstood ? "text-danger" : "text-primary"}`}>{t(reply.hi, reply.en)}</p>}
+                {heard && <p className="line-clamp-2 text-base font-medium leading-snug">“{heard}”</p>}
+                {reply && <p className={`mt-0.5 line-clamp-2 text-sm ${notUnderstood ? "text-danger" : "text-muted"}`}>{t(reply.hi, reply.en)}</p>}
                 {assistantView && !reply && heard && ignored[ignored.length - 1] === heard && (
-                  <p className="mt-1 text-sm text-muted">{t("बातचीत, लिखा नहीं गया", "Conversation, not recorded")}</p>
+                  <p className="mt-0.5 text-sm text-muted">{t("बातचीत, लिखा नहीं गया", "Conversation, not recorded")}</p>
                 )}
               </>
             ) : (
-              <p className="text-base">{t(prompt.hi, prompt.en)}</p>
+              <p className="text-base leading-snug">{t(prompt.hi, prompt.en)}</p>
+            )}
+            {assistantView && ignored.length > 0 && (
+              <p className="mt-1 text-xs text-muted">{t(`${ignored.length} बातचीत छोड़ी`, `${ignored.length} chatter left out`)}</p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col items-center">
-            {assistantView ? (
-              <>
-                <button onClick={toggleAssistant} aria-label={t("सुनना बंद करें", "Stop listening")} disabled={demoState !== "off" || walk}
-                  className={`grid h-[72px] w-[72px] place-items-center rounded-full bg-bahi text-white ${listener.state === "held" ? "" : "listening"}`}>
-                  <Ear size={32} />
-                </button>
-                <span className="mt-1 text-xs font-semibold text-bahi">{demoState !== "off" || walk ? t("सुन रहा है", "Listening") : t("बंद करें", "Stop")}</span>
-              </>
-            ) : (
-              <>
-                <button onClick={micClick} aria-label={t("बोलिए", "Speak")} disabled={busy || demoState !== "off"}
-                  className={`grid h-[72px] w-[72px] place-items-center rounded-full text-white transition-colors disabled:opacity-50 ${listening ? "listening bg-bahi" : "bg-primary"}`}>
-                  {listening ? <Square size={26} fill="currentColor" /> : <Mic size={32} />}
-                </button>
-                <span className="mt-1 text-xs font-semibold text-primary">{listening ? t("रोकें", "Stop") : t(S.speak.hi, S.speak.en)}</span>
-              </>
-            )}
-          </div>
+          {live && (
+            <button onClick={() => setTapFor("")} aria-label={t(S.tapInstead.hi, S.tapInstead.en)}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border ${tapMode ? "border-primary bg-primary-soft text-primary" : "border-line text-muted"}`}>
+              <Keyboard size={20} />
+            </button>
+          )}
+          {assistantView ? (
+            <button onClick={toggleAssistant} aria-label={t("सुनना बंद करें", "Stop listening")} disabled={demoState !== "off" || walk}
+              className={`grid h-16 w-16 shrink-0 place-items-center rounded-full bg-bahi text-white ${listener.state === "held" ? "" : "listening"}`}>
+              <Ear size={28} />
+            </button>
+          ) : (
+            <button onClick={micClick} aria-label={listening ? t("रोकें", "Stop") : t(S.speak.hi, S.speak.en)} disabled={busy || demoState !== "off"}
+              className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-white transition-colors disabled:opacity-50 ${listening ? "listening bg-bahi" : "bg-primary"}`}>
+              {listening ? <Square size={24} fill="currentColor" /> : <Mic size={28} />}
+            </button>
+          )}
         </div>
-        {assistantView && ignored.length > 0 && (
-          <p className="mt-2 text-sm text-muted">
-            {t(`${ignored.length} ${ignored.length === 1 ? "बात" : "बातें"} बातचीत समझकर छोड़ी`, `${ignored.length} ${ignored.length === 1 ? "sentence" : "sentences"} of conversation left out`)}
-          </p>
-        )}
-        {listener.error && listener.error !== "aborted" && (
-          <p className="mt-2 rounded-control bg-danger-soft px-3 py-1.5 text-sm font-medium text-danger">
-            {listener.error === "network" ? t("इंटरनेट देखिए, आवाज़ की सेवा तक नहीं पहुँचे।", "Check the internet: the speech service could not be reached.") : t(`माइक में दिक्कत: ${listener.error}`, `Mic error: ${listener.error}`)}
-          </p>
-        )}
         {!assistantView && demoState === "off" && !walk && listener.state !== "unsupported" && listener.state !== "blocked" && (
-          <button onClick={toggleAssistant} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-control border border-bahi/30 bg-bahi-soft px-3 py-2 text-left">
-            <Ear size={20} className="shrink-0 text-bahi" />
-            <span>
-              <span className="block text-base font-medium text-bahi">{t("पूरी बैठक सुनने दें", "Let it listen to the whole meeting")}</span>
-              <span className="block text-sm text-muted">{t("बिना दबाए लिखेगा, कुछ छूटा तो बताएगा", "Writes without tapping, speaks up if something is missed")}</span>
-            </span>
+          <button onClick={toggleAssistant} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full bg-bahi-soft text-sm font-medium text-bahi">
+            <Ear size={16} /> {t("पूरी बैठक सुनने दें", "Let it listen to the whole meeting")}
           </button>
         )}
         {notUnderstood && (
-          <p className="mt-2 flex items-start gap-2 rounded-control bg-bg px-3 py-2 text-sm text-muted">
-            <Sparkles size={16} className="mt-0.5 shrink-0" />
+          <p className="mt-2 flex items-start gap-2 text-xs text-muted">
+            <Sparkles size={14} className="mt-0.5 shrink-0" />
             {status?.llm_configured ? t(S.aiOnHi, S.aiOnEn) : t(S.aiOffHi, S.aiOffEn)}
           </p>
-        )}
-        {live && (
-          <div className="mt-3 flex items-center justify-between border-t border-line pt-2">
-            <p className="text-sm">{t("जमा", "Collected")} <b className="num text-lg">{inr(collected)}</b></p>
-            <button onClick={() => setTapFor("")} className={`flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${tapMode ? "border-primary bg-primary-soft text-primary" : "border-line text-ink"}`}>
-              <Keyboard size={18} /> {t(S.tapInstead.hi, S.tapInstead.en)}
-            </button>
-          </div>
         )}
       </div>
     </div>
   );
 
   return (
-    <div className={live ? (assistantView ? "pb-60" : "pb-64") : "pb-64"}>
+    <div className="pb-48">
       <header className="cover sticky top-0 z-20 px-4 pb-3 pt-3">
         <div className="mx-auto max-w-md">
           <div className="flex items-center justify-between gap-3">
@@ -436,52 +423,56 @@ export function MeetingScreen() {
             </div>
             <LangSwitch />
           </div>
-          {live && demoState === "off" && (
-            <div className="mt-2 flex gap-2">
-              <button onClick={() => handleText("क्या बाकी है", true)} disabled={busy} className="flex h-10 items-center gap-1.5 rounded-control border border-bahi/30 bg-bahi-soft px-3 text-sm font-medium text-bahi">
-                <ListChecks size={18} /> {t("क्या बाकी है?", "What's left?")}
-              </button>
-              <button onClick={() => setShowCash(true)} className="h-10 rounded-control border border-line bg-surface px-3 text-sm font-medium">
-                {t("बैठक बंद करें", "Close meeting")}
-              </button>
+
+          {live && (
+            <div className="mt-3">
+              <div className="mb-1 flex items-baseline justify-between text-sm">
+                <span className="text-muted">{t(`${presentMembers.length} में से ${recorded} दर्ज`, `${recorded} of ${presentMembers.length} recorded`)}</span>
+                <span className="text-muted">{t("जमा", "Collected")} <b className="num text-base text-ink">{inr(collected)}</b></span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${pct}%` }} /></div>
+              {demoState === "off" && (
+                <div className="mt-2.5 flex gap-2">
+                  <button onClick={() => handleText("क्या बाकी है", true)} disabled={busy} className={`${pill} border-bahi/30 bg-bahi-soft text-bahi`}>
+                    <ListChecks size={16} /> {t("क्या बाकी है?", "What's left?")}
+                  </button>
+                  <button onClick={() => setShowCash(true)} className={`${pill} border-line bg-surface`}>
+                    <Check size={16} /> {t("बैठक बंद करें", "Close meeting")}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {walk && (
+            <div className="no-print mt-2.5 flex items-center gap-2 rounded-full border border-accent/60 bg-accent-soft py-1 pl-3 pr-1">
+              <p className="min-w-0 flex-1 truncate text-sm">
+                <span className="font-semibold">{t("नमूना", "Sample")} {Math.min(walkI, walkLines.length)}/{walkLines.length}</span>
+                <span className="text-muted"> · {walkI < walkLines.length ? `“${t(walkLines[walkI].hi, walkLines[walkI].en)}”` : t("बैठक बंद करें", "close the meeting")}</span>
+              </p>
+              {walkI < walkLines.length ? (
+                <button onClick={walkNext} disabled={busy || !!question} className="flex h-8 shrink-0 items-center gap-0.5 rounded-full bg-primary pl-3 pr-2 text-sm font-semibold text-white disabled:opacity-50">
+                  {t("आगे", "Next")}<ChevronRight size={16} />
+                </button>
+              ) : (
+                <button onClick={() => router.push("/")} className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={14} />{t("बंद", "Exit")}</button>
+              )}
+            </div>
+          )}
+
+          {demoState !== "off" && (
+            <div className="no-print mt-2.5 flex items-center justify-between gap-2 rounded-full border border-accent/60 bg-accent-soft py-1 pl-3 pr-1">
+              <span className="text-sm font-medium">{t("नमूना बैठक चल रही है", "Sample meeting playing")}</span>
+              <span className="flex gap-1">
+                <button onClick={toggleDemo} className="flex h-8 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium">
+                  {demoState === "paused" ? <Play size={14} /> : <Pause size={14} />}{demoState === "paused" ? t("चलाएँ", "Resume") : t("रोकें", "Pause")}
+                </button>
+                <button onClick={stopDemo} className="flex h-8 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={14} />{t("बंद", "Stop")}</button>
+              </span>
             </div>
           )}
         </div>
       </header>
-
-      {demoState !== "off" && (
-        <div className="no-print border-b border-accent bg-accent-soft">
-          <div className="mx-auto flex max-w-md items-center justify-between px-4 py-2">
-            <span className="text-sm font-medium">{t("नमूना बैठक चल रही है", "Sample meeting playing")}</span>
-            <span className="flex gap-2">
-              <button onClick={toggleDemo} className="flex h-10 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium">
-                {demoState === "paused" ? <Play size={16} /> : <Pause size={16} />}{demoState === "paused" ? t("चलाएँ", "Resume") : t("रोकें", "Pause")}
-              </button>
-              <button onClick={stopDemo} className="flex h-10 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={16} />{t("बंद", "Stop")}</button>
-            </span>
-          </div>
-        </div>
-      )}
-
-      {walk && (
-        <div className="no-print border-b border-accent bg-accent-soft">
-          <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-muted">{t(`नमूना, ${Math.min(walkI, walkLines.length)} / ${walkLines.length}`, `Sample, ${Math.min(walkI, walkLines.length)} of ${walkLines.length}`)}</p>
-              <p className="truncate text-sm font-medium">
-                {walkI < walkLines.length ? t(`अगला: “${walkLines[walkI].hi}”`, `Next: “${walkLines[walkI].en}”`) : t("सब बातें हो गईं। बैठक बंद करें।", "All lines done. Close the meeting.")}
-              </p>
-            </div>
-            {walkI < walkLines.length ? (
-              <button onClick={walkNext} disabled={busy || !!question} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50">
-                {t("आगे", "Next")}<ChevronRight size={16} />
-              </button>
-            ) : (
-              <button onClick={() => router.push("/")} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={16} />{t("बंद", "Exit")}</button>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="mx-auto max-w-md">
         {noVoice && (
@@ -503,42 +494,34 @@ export function MeetingScreen() {
                 const off = absent.includes(m.id);
                 return (
                   <button key={m.id} aria-pressed={off} onClick={() => setAbsent((a) => (off ? a.filter((x) => x !== m.id) : [...a, m.id]))}
-                    className={`flex min-h-14 items-center gap-2 rounded-card border p-3 text-left ${off ? "border-danger bg-danger-soft" : "border-line bg-surface shadow-card"}`}>
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${off ? "bg-danger text-white" : "bg-ok-soft text-ok"}`}>{off ? <X size={16} /> : <Check size={16} />}</span>
-                    <span className="min-w-0">
-                      <span className="block text-base font-medium leading-snug">{t(m.name_hi, m.name_en)}</span>
-                      {off && <span className="block text-xs font-medium text-danger">{t("नहीं आईं", "Absent")}</span>}
-                    </span>
+                    className={`flex h-12 items-center gap-2 rounded-full border px-3 text-left transition-colors ${off ? "border-danger/40 bg-danger-soft text-danger" : "border-line bg-surface"}`}>
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${off ? "bg-danger text-white" : "bg-ok-soft text-ok"}`}>{off ? <X size={14} /> : <Check size={14} />}</span>
+                    <span className="min-w-0 truncate text-sm font-medium">{t(m.name_hi, m.name_en)}</span>
                   </button>
                 );
               })}
             </div>
-            <button onClick={finishAttendance} disabled={busy} className="flex h-14 w-full items-center justify-center gap-3 rounded-control bg-primary text-white disabled:opacity-50">
-              <Check size={20} /> <Label hi={`${group.members.length - absent.length} हाज़िर, आगे बढ़ें`} en={`${group.members.length - absent.length} present, continue`} light />
+            <button onClick={finishAttendance} disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-white disabled:opacity-50">
+              <Check size={18} /> {t(`${group.members.length - absent.length} हाज़िर, आगे बढ़ें`, `${group.members.length - absent.length} present, continue`)}
             </button>
           </section>
         ) : (
           <>
-            <nav aria-label={t("सदस्य", "Members")} className="no-print border-b border-line bg-surface px-4 py-3">
-              <p className="mb-2 text-sm">
-                {left.length ? t(`${left.length} सदस्य बाकी। नाम दबाकर टैप से भरें।`, `${left.length} still to record. Tap a name to fill by tap.`) : t("सबका हिसाब हो गया।", "Everyone is recorded.")}
-              </p>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-                {presentMembers.map((m) => {
-                  const done = doneIds.has(m.id);
-                  const full = t(m.name_hi, m.name_en);
-                  const dup = presentMembers.filter((x) => first(t(x.name_hi, x.name_en)) === first(full)).length > 1;
-                  return (
-                    <button key={m.id} onClick={() => setTapFor(m.id)} disabled={demoState !== "off"}
-                      className={`flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium ${done ? "border-ok-soft bg-ok-soft text-ok" : "border-line bg-surface"}`}>
-                      {done && <Check size={15} />}{dup ? full : first(full)}
-                    </button>
-                  );
-                })}
-              </div>
+            <nav aria-label={t("सदस्य", "Members")} className="no-print -mx-0 flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3">
+              {presentMembers.map((m) => {
+                const done = doneIds.has(m.id);
+                const full = t(m.name_hi, m.name_en);
+                const dup = presentMembers.filter((x) => first(t(x.name_hi, x.name_en)) === first(full)).length > 1;
+                return (
+                  <button key={m.id} onClick={() => setTapFor(m.id)} disabled={demoState !== "off"}
+                    className={`flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-sm ${done ? "bg-ok-soft font-medium text-ok" : "border border-line bg-surface"}`}>
+                    {done && <Check size={14} />}{dup ? full : first(full)}
+                  </button>
+                );
+              })}
             </nav>
-            {toast && <p className="mx-4 mt-3 rounded-control bg-accent-soft px-3 py-2 text-sm font-medium text-warning">{t(toast.hi, toast.en)}</p>}
-            <section className="p-4">
+            {toast && <p className="mx-4 mt-2 rounded-control bg-accent-soft px-3 py-2 text-sm font-medium text-warning">{t(toast.hi, toast.en)}</p>}
+            <section className="p-4 pt-3">
               {order.length === 0 && (
                 <p className="rounded-card border-2 border-dashed border-line p-5 text-base text-muted">{t(S.askMoney, S.askMoneyEn)}</p>
               )}
