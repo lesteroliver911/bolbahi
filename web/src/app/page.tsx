@@ -1,33 +1,33 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronRight, Ear, Mic, MousePointerClick, Play } from "lucide-react";
-import { Card, Cover, Label, Page } from "@/components/ui";
+import { ChevronRight, Ear, Mic } from "lucide-react";
+import { Card, Cover, Label, Page, Sheet } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Group, Health } from "@/lib/engine/types";
 import { dateEn, dateHi, inr } from "@/lib/format";
 import { useLang } from "@/lib/lang";
-import { S } from "@/lib/strings";
 
 export default function Home() {
   const { t } = useLang();
   const [group, setGroup] = useState<Group | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [err, setErr] = useState("");
+  const [sample, setSample] = useState(false);
 
   useEffect(() => {
     api.group().then((g) => { setGroup(g); api.health(g.id).then(setHealth); }).catch((e) => setErr(String(e.message)));
   }, []);
 
   const sum = (f: (m: Group["members"][number]) => number) => (group ? group.members.reduce((a, m) => a + f(m), 0) : 0);
-  const last = health?.recent_meetings[health.recent_meetings.length - 1];
+  const past = health ? [...health.recent_meetings].reverse().slice(0, 3) : [];
 
   return (
     <>
       <Cover
         kicker={t("बोल बही", "BolBahi")}
         title={group ? t(group.name_hi, group.name_en) : "…"}
-        sub={group ? t(group.village_hi, group.village_en) : ""}
+        sub={group ? `${t(group.village_hi, group.village_en)} · ${t(`${group.members.length} सदस्य`, `${group.members.length} members`)}` : ""}
       />
       <Page>
         {err && <p className="mb-3 rounded-card bg-danger-soft p-3 text-sm text-danger">{err}</p>}
@@ -45,46 +45,45 @@ export default function Home() {
               </div>
             ))}
           </div>
-          {group && (
-            <p className="border-t border-line px-3 py-2 text-sm text-muted">
-              {t(`${group.members.length} सदस्य`, `${group.members.length} members`)}
-              {last && t(`, पिछली बैठक ${dateHi(last.date)}`, `, last meeting ${dateEn(last.date)}`)}
-            </p>
-          )}
         </Card>
 
-        <Link href="/meeting" className="mb-6 flex min-h-20 items-center gap-4 rounded-card bg-primary p-4 text-white shadow-card">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-primary"><Mic size={26} /></span>
-          <Label hi={S.startLive.hi} en={S.startLive.en} subHi="माइक दबाकर बोलिए" subEn="Tap the mic and speak" light />
-        </Link>
+        <div className="mb-6 grid gap-3">
+          <Link href="/meeting" className="flex min-h-20 items-center gap-4 rounded-card bg-primary p-4 text-white shadow-card">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-primary"><Mic size={24} /></span>
+            <Label hi="बैठक शुरू करें" en="Start meeting" subHi="एक-एक करके बोलिए, ऐप बताएगा आगे क्या" subEn="Step by step, the app tells you what's next" light />
+          </Link>
+          <Link href="/meeting?mode=listen" className="flex min-h-20 items-center gap-4 rounded-card bg-bahi p-4 text-white shadow-card">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-bahi"><Ear size={24} /></span>
+            <Label hi="बैठक सुनने दें" en="Let it listen" subHi="पूरी बैठक सुनता है, कुछ छूटा तो बताता है" subEn="Listens to the whole meeting, speaks up if something is missed" light />
+          </Link>
+        </div>
 
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("नमूना बैठक, माइक की ज़रूरत नहीं", "Sample meetings, no mic needed")}</p>
-        <Card className="mb-6 divide-y divide-line overflow-hidden">
-          {[
-            { mode: "1", walk: "walk", icon: <Play size={18} fill="currentColor" />, tone: "bg-accent-soft text-warning",
-              hi: "बोलकर भरी बैठक", en: "Meeting, step by step", subHi: "ऐप बताता है आगे क्या बोलना है", subEn: "The app tells her what to say next" },
-            { mode: "assistant", walk: "walk-assistant", icon: <Ear size={20} />, tone: "bg-bahi-soft text-bahi",
-              hi: "सहायक वाली बैठक", en: "Meeting with the assistant", subHi: "पूरी बैठक सुनता है, बातचीत छोड़ देता है", subEn: "Listens to the whole room, leaves out the chatter" },
-          ].map((x) => (
-            <div key={x.mode} className="px-4 py-3">
-              <div className="flex items-center gap-3">
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${x.tone}`}>{x.icon}</span>
-                <span className="min-w-0 flex-1"><Label hi={x.hi} en={x.en} subHi={x.subHi} subEn={x.subEn} /></span>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 pl-[52px]">
-                <Link href={`/meeting?demo=${x.walk}`} className="flex h-11 items-center justify-center gap-1.5 rounded-control bg-primary text-sm font-semibold text-white">
-                  <MousePointerClick size={16} />{t("क्लिक करके देखें", "Click through")}
-                </Link>
-                <Link href={`/meeting?demo=${x.mode}`} className="flex h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface text-sm font-medium">
-                  <Play size={15} />{t("अपने आप चलाएँ", "Play by itself")}
-                </Link>
-              </div>
-            </div>
-          ))}
-        </Card>
+        {past.length > 0 && (
+          <>
+            <h2 className="mb-2 text-base">{t("पिछली बैठकें", "Past meetings")}</h2>
+            <Card className="mb-6 divide-y divide-line overflow-hidden">
+              {past.map((m) => {
+                const row = (
+                  <>
+                    <span className="flex-1">
+                      <span className="block font-medium">{t(dateHi(m.date), dateEn(m.date))}</span>
+                      <span className="block text-sm text-muted">{t(`${m.total} में से ${m.present} हाज़िर`, `${m.present} of ${m.total} present`)}</span>
+                    </span>
+                    <span className="num font-semibold">{inr(m.collected)}</span>
+                    <span className={`w-20 text-right text-sm ${m.tallied ? "text-ok" : "text-warning"}`}>{m.tallied ? t("डिब्बा गिना", "Counted") : t("नहीं गिना", "Not counted")}</span>
+                    {m.id ? <ChevronRight size={18} className="shrink-0 text-muted" /> : <span className="w-[18px] shrink-0" />}
+                  </>
+                );
+                return m.id
+                  ? <Link key={m.date + m.id} href={`/summary/${m.id}`} className="flex items-center gap-3 px-4 py-3">{row}</Link>
+                  : <div key={m.date} className="flex items-center gap-3 px-4 py-3">{row}</div>;
+              })}
+            </Card>
+          </>
+        )}
 
-        <Link href="/officer" className="flex min-h-16 items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
-          <Label hi={S.officer.hi} en={S.officer.en}
+        <Link href="/officer" className="mb-6 flex min-h-16 items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
+          <Label hi="हमारे समूह का ग्रेड" en="Our group's grade"
             subHi={health?.improve ? `आगे बढ़ने के लिए: ${health.improve.hi}` : "बैंक और अधिकारी यही देखते हैं"}
             subEn={health?.improve ? `To move up: ${health.improve.en}` : "What banks and officers look at"} />
           <span className="flex shrink-0 items-center gap-2">
@@ -92,7 +91,25 @@ export default function Home() {
             <ChevronRight size={20} className="text-muted" />
           </span>
         </Link>
+
+        <button onClick={() => setSample(true)} className="mx-auto block text-sm font-medium text-primary underline underline-offset-4">
+          {t("नमूना डेटा के साथ आज़माएँ", "Try it with sample data")}
+        </button>
       </Page>
+
+      {sample && (
+        <Sheet label={t("नमूना", "Sample")} title={t("नमूना बैठक", "Sample meeting")} onClose={() => setSample(false)}>
+          <p className="mb-3 text-sm text-muted">{t("पहले से लिखी बातें। हर बार “आगे” दबाकर अगली बात भरिए। माइक की ज़रूरत नहीं।", "Pre-written lines. Tap Next to fill in each one. No mic needed.")}</p>
+          <div className="grid gap-2">
+            <Link href="/meeting?demo=walk" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card">
+              <Mic size={20} className="shrink-0 text-primary" /><span className="flex-1 font-medium">{t("एक-एक करके", "Step by step")}</span><ChevronRight size={18} className="text-muted" />
+            </Link>
+            <Link href="/meeting?demo=walk-assistant" className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card">
+              <Ear size={20} className="shrink-0 text-bahi" /><span className="flex-1 font-medium">{t("सुनने वाला सहायक", "Let it listen")}</span><ChevronRight size={18} className="text-muted" />
+            </Link>
+          </div>
+        </Sheet>
+      )}
     </>
   );
 }

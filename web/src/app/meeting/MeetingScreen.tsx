@@ -24,7 +24,9 @@ type Step = { action: string; utterance_hi?: string; utterance_en?: string; body
 
 export function MeetingScreen() {
   const router = useRouter();
-  const demoParam = useSearchParams().get("demo");
+  const params = useSearchParams();
+  const demoParam = params.get("demo");
+  const listenStart = params.get("mode") === "listen"; // real meeting, assistant listening from the start
   const demo = demoParam === "1" || demoParam === "assistant"; // plays by itself
   const walk = demoParam === "walk" || demoParam === "walk-assistant"; // same sample, moved on by tapping Next
   const assistantDemo = demoParam === "assistant" || demoParam === "walk-assistant";
@@ -167,6 +169,15 @@ export function MeetingScreen() {
     say({ hi: "मैं बैठक सुन रही हूँ। कुछ छूटा तो बताऊँगी।", en: "I am listening to the meeting. I will tell you if something is missed." });
   };
 
+  // "Start meeting, let it listen": switch the listener on once the meeting is open.
+  const listenStarted = useRef(false);
+  useEffect(() => {
+    if (!listenStart || demo || walk || !meeting || listenStarted.current) return;
+    listenStarted.current = true;
+    toggleAssistant();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listenStart, demo, walk, meeting]);
+
   const noVoice = voice.state === "unsupported" || voice.state === "blocked";
   useEffect(() => { if (noVoice) setTapMode(true); }, [noVoice]);
 
@@ -208,9 +219,9 @@ export function MeetingScreen() {
       const m = await api.openMeeting(g.id);
       setGroup(g); setMeeting(m);
       if (m.entries.length) { setLive(true); setPrompt({ hi: S.next, en: S.nextEn }); }
-      else say({ hi: S.askAbsent, en: S.askAbsentEn });
+      else if (!listenStart) say({ hi: S.askAbsent, en: S.askAbsentEn });
     })().catch((e) => setToast({ hi: String(e.message), en: String(e.message) }));
-  }, [demo, walk, say]);
+  }, [demo, walk, say, listenStart]);
 
   // "Play sample meeting": every step of the demo script, no microphone needed.
   // In English mode the sample speaks English sentences, which the same parser understands.

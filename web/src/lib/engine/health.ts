@@ -23,7 +23,7 @@ function rowOf(s: State, m: Meeting): HistoryRow {
   }
   const t = totals(m);
   return {
-    date: m.date, present: m.present_member_ids.length, total: s.group.members.length,
+    id: m.id, date: m.date, present: m.present_member_ids.length, total: s.group.members.length,
     savings_paid: s.group.members.filter((x) => paid(x.id, "savings") > 0).length,
     instalments_due: due.length, instalments_paid: due.filter((d) => paid(d.member_id, "repayment") > 0).length,
     collected: t.collected, closed_with_tally: m.cash_in_box !== null,
@@ -96,7 +96,7 @@ export function computeHealth(s: State): Health {
     ],
     corpus, first_loan: Math.max(6 * corpus, 150000),
     follow_up: followUps(s, rows),
-    recent_meetings: rows.map((r) => ({ date: r.date, present: r.present, total: r.total, collected: r.collected, tallied: r.closed_with_tally })),
+    recent_meetings: rows.map((r) => ({ id: r.id, date: r.date, present: r.present, total: r.total, collected: r.collected, tallied: r.closed_with_tally })),
     trail: (last?.entries || []).map((e) => {
       const m = s.group.members.find((x) => x.id === e.member_id);
       return { name_hi: m?.name_hi || "", name_en: m?.name_en || "", type: e.type, amount: e.amount, source_text: e.source_text };

@@ -121,7 +121,7 @@ export type Health = {
   corpus: number;
   first_loan: number;
   follow_up: FollowUp[];
-  recent_meetings: { date: string; present: number; total: number; collected: number; tallied: boolean }[];
+  recent_meetings: { id?: string; date: string; present: number; total: number; collected: number; tallied: boolean }[];
   /** The latest meeting's entries with the sentence each one came from. */
   trail: { name_hi: string; name_en: string; type: EntryType; amount: number; source_text: string }[];
   note_en: "Indicative only. Not a credit decision.";
@@ -137,6 +137,8 @@ export type PortfolioRow = {
 export type Status = { voice_engine: "browser" | "sarvam"; sarvam_configured: boolean; llm_configured: boolean };
 
 export type HistoryRow = {
+  /** Set for meetings recorded in this app, so they can be opened. */
+  id?: string;
   date: string; present: number; total: number; savings_paid: number;
   instalments_due: number; instalments_paid: number; collected: number; closed_with_tally: boolean;
   /** Rupees due and recovered on instalments, rupees lent from the group's own money, and its corpus. */
