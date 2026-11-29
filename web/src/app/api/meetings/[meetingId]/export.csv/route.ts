@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_: Request, { params }: { params: Promise<{ meetingId: string }> }) {
   try {
     const { meetingId } = await params;
-    const csv = withState((s) => meetingCsv(s, meetingId));
+    const csv = await withState((s) => meetingCsv(s, meetingId));
     return new Response(csv, {
       headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="bolbahi-${meetingId}.csv"` },
     });

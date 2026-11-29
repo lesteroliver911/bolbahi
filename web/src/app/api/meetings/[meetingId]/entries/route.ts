@@ -9,6 +9,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ meeting
   try {
     const { meetingId } = await params;
     const b = await body<{ member_id: string; type: EntryType; amount: number; months?: number }>(req);
-    return NextResponse.json(withState((s) => addManualEntry(s, meetingId, b)));
+    return NextResponse.json(await withState((s) => addManualEntry(s, meetingId, b)));
   } catch (e) { return fail(e); }
 }

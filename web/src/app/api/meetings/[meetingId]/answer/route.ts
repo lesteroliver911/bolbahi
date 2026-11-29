@@ -8,6 +8,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ meeting
   try {
     const { meetingId } = await params;
     const b = await body<{ member_id: string }>(req);
-    return NextResponse.json(withState((s) => answerPending(s, meetingId, String(b.member_id || ""))));
+    return NextResponse.json(await withState((s) => answerPending(s, meetingId, String(b.member_id || ""))));
   } catch (e) { return fail(e); }
 }

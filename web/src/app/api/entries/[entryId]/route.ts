@@ -11,14 +11,14 @@ export async function PATCH(req: Request, { params }: Ctx) {
   try {
     const { entryId } = await params;
     const b = await body<{ amount?: number; type?: EntryType; member_id?: string }>(req);
-    return NextResponse.json(withState((s) => updateEntry(s, findEntry(s, entryId).entry, b)));
+    return NextResponse.json(await withState((s) => updateEntry(s, findEntry(s, entryId).entry, b)));
   } catch (e) { return fail(e); }
 }
 
 export async function DELETE(_: Request, { params }: Ctx) {
   try {
     const { entryId } = await params;
-    withState((s) => deleteEntry(s, entryId));
+    await withState((s) => deleteEntry(s, entryId));
     return NextResponse.json({ ok: true });
   } catch (e) { return fail(e); }
 }

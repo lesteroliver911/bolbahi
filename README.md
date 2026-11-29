@@ -43,7 +43,7 @@ Use **Chrome** for live voice. Every other part of the app works in any browser.
 | Listening | Chrome's built-in speech recognition (`hi-IN`). Needs Chrome and an internet connection |
 | Speaking back | The browser's built-in voice |
 | No mic, no Chrome | Tap mode and a typing box, so a meeting can always be finished |
-| Storage | One JSON file in a Docker volume |
+| Storage | One JSON file in a Docker volume. A hosted copy can use a Redis store instead (see `.env.example`) |
 
 Two keys are optional and only add to this: `SARVAM_API_KEY` (Indian-language speech service) and `OPENROUTER_API_KEY` (AI suggestions for sentences the rules do not understand; always shown for confirmation, never saved on its own). See `.env.example`. In this prototype both are stubs that report "key not set".
 

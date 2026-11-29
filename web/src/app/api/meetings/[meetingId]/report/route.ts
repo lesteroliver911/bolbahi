@@ -8,6 +8,6 @@ export const dynamic = "force-dynamic";
 export async function GET(_: Request, { params }: { params: Promise<{ meetingId: string }> }) {
   try {
     const { meetingId } = await params;
-    return NextResponse.json(withState((s) => buildReport(s, meetingId)));
+    return NextResponse.json(await withState((s) => buildReport(s, meetingId)));
   } catch (e) { return fail(e); }
 }

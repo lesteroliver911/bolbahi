@@ -7,6 +7,6 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   try {
     const b = await body<{ name_hi: string; name_en?: string }>(req);
-    return NextResponse.json(withState((s) => addMember(s, b.name_hi || "", b.name_en)), { status: 201 });
+    return NextResponse.json(await withState((s) => addMember(s, b.name_hi || "", b.name_en)), { status: 201 });
   } catch (e) { return fail(e); }
 }
