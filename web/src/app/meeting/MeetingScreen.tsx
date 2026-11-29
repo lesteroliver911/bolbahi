@@ -25,8 +25,9 @@ type Step = { action: string; utterance_hi?: string; utterance_en?: string; body
 export function MeetingScreen() {
   const router = useRouter();
   const demoParam = useSearchParams().get("demo");
-  const demo = demoParam === "1" || demoParam === "assistant";
-  const assistantDemo = demoParam === "assistant";
+  const demo = demoParam === "1" || demoParam === "assistant"; // plays by itself
+  const walk = demoParam === "walk" || demoParam === "walk-assistant"; // same sample, moved on by tapping Next
+  const assistantDemo = demoParam === "assistant" || demoParam === "walk-assistant";
   const { lang, t } = useLang();
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -59,6 +60,7 @@ export function MeetingScreen() {
   const [busy, setBusy] = useState(false);
   const [demoState, setDemoState] = useState<"off" | "running" | "paused">(demo ? "running" : "off");
   const [assistantView, setAssistantView] = useState(assistantDemo); // the room is being listened to
+  const [walkI, setWalkI] = useState(0); // next sample line in click-through mode
   const [ignored, setIgnored] = useState<string[]>([]); // sentences the assistant heard and left alone
   const lastMember = useRef<string | null>(null);
   const nudged = useRef(new Set<string>());
@@ -100,9 +102,9 @@ export function MeetingScreen() {
     // The assistant listens to a room full of people: it only speaks to ask, to answer "what's left?",
     // to read the attendance and the cash count, never to read back each entry.
     const speakIt = !quiet || ["question", "check", "cash", "attendance"].includes(r.kind);
-    if (speakIt) await say({ hi: r.speak_text_hi + (tail ? "" : ` ${next.hi}`), en: r.display_en + (tail ? "" : ` ${next.en}`) });
+    if (speakIt && !walk) await say({ hi: r.speak_text_hi + (tail ? "" : ` ${next.hi}`), en: r.display_en + (tail ? "" : ` ${next.en}`) });
     if (r.kind === "check" && demo) setGaps(null); // the sample meeting moves on by itself
-  }, [say, demo]);
+  }, [say, demo, walk]);
 
   const close = useCallback(async (cash: number) => {
     const m = meetingRef.current;
@@ -139,8 +141,8 @@ export function MeetingScreen() {
     if (!g) return;
     nudged.current.add(prev);
     setToast({ hi: g.text_hi, en: g.text_en });
-    await say({ hi: g.text_hi, en: g.text_en });
-  }, [say]);
+    if (!walk) await say({ hi: g.text_hi, en: g.text_en });
+  }, [say, walk]);
 
   /** Assistant mode: every sentence the room says comes here. */
   const handleRoom = useCallback(async (text: string) => {
@@ -174,9 +176,33 @@ export function MeetingScreen() {
     if (showCash && m) api.gaps(m.id).then((g) => setCloseGaps(g.filter((x) => x.member_id))).catch(() => {});
   }, [showCash, meeting?.entries.length]);
 
+  // Click-through sample: fresh books, nothing plays until she taps Next, and the app stays quiet.
+  useEffect(() => {
+    if (!walk) return;
+    (async () => {
+      await api.resetDemo();
+      const g = await api.group();
+      const m = await api.openMeeting(g.id);
+      setGroup(g); setMeeting(m); meetingRef.current = m;
+      if (assistantDemo) { setLive(true); liveRef.current = true; }
+    })().catch((e) => setToast({ hi: String(e.message), en: String(e.message) }));
+  }, [walk, assistantDemo]);
+
+  const walkLines: Two[] = assistantDemo
+    ? assistantScript.steps.map((x) => ({ hi: x.hi, en: x.en }))
+    : (demoScript.steps as Step[]).filter((x) => x.action === "utterance" && x.utterance_hi).map((x) => ({ hi: x.utterance_hi!, en: x.utterance_en || x.utterance_hi! }));
+  const walkNext = async () => {
+    const line = walkLines[walkI];
+    if (!line || busy) return;
+    setWalkI((i) => i + 1);
+    const text = lang === "en" ? line.en : line.hi;
+    if (assistantDemo) { setBusy(true); try { await handleRoom(text); } finally { setBusy(false); } }
+    else await handleText(text);
+  };
+
   // Open (or resume) today's meeting. In demo mode the script below does this.
   useEffect(() => {
-    if (demo) return;
+    if (demo || walk) return;
     (async () => {
       const g = await api.group();
       const m = await api.openMeeting(g.id);
@@ -184,7 +210,7 @@ export function MeetingScreen() {
       if (m.entries.length) { setLive(true); setPrompt({ hi: S.next, en: S.nextEn }); }
       else say({ hi: S.askAbsent, en: S.askAbsentEn });
     })().catch((e) => setToast({ hi: String(e.message), en: String(e.message) }));
-  }, [demo, say]);
+  }, [demo, walk, say]);
 
   // "Play sample meeting": every step of the demo script, no microphone needed.
   // In English mode the sample speaks English sentences, which the same parser understands.
@@ -334,11 +360,11 @@ export function MeetingScreen() {
           <div className="flex shrink-0 flex-col items-center">
             {assistantView ? (
               <>
-                <button onClick={toggleAssistant} aria-label={t("सुनना बंद करें", "Stop listening")} disabled={demoState !== "off"}
+                <button onClick={toggleAssistant} aria-label={t("सुनना बंद करें", "Stop listening")} disabled={demoState !== "off" || walk}
                   className={`grid h-[72px] w-[72px] place-items-center rounded-full bg-bahi text-white ${listener.state === "held" ? "" : "listening"}`}>
                   <Ear size={32} />
                 </button>
-                <span className="mt-1 text-xs font-semibold text-bahi">{demoState !== "off" ? t("सुन रहा है", "Listening") : t("बंद करें", "Stop")}</span>
+                <span className="mt-1 text-xs font-semibold text-bahi">{demoState !== "off" || walk ? t("सुन रहा है", "Listening") : t("बंद करें", "Stop")}</span>
               </>
             ) : (
               <>
@@ -361,7 +387,7 @@ export function MeetingScreen() {
             {listener.error === "network" ? t("इंटरनेट देखिए, आवाज़ की सेवा तक नहीं पहुँचे।", "Check the internet: the speech service could not be reached.") : t(`माइक में दिक्कत: ${listener.error}`, `Mic error: ${listener.error}`)}
           </p>
         )}
-        {!assistantView && demoState === "off" && listener.state !== "unsupported" && listener.state !== "blocked" && (
+        {!assistantView && demoState === "off" && !walk && listener.state !== "unsupported" && listener.state !== "blocked" && (
           <button onClick={toggleAssistant} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-control border border-bahi/30 bg-bahi-soft px-3 py-2 text-left">
             <Ear size={20} className="shrink-0 text-bahi" />
             <span>
@@ -422,6 +448,26 @@ export function MeetingScreen() {
               </button>
               <button onClick={stopDemo} className="flex h-10 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={16} />{t("बंद", "Stop")}</button>
             </span>
+          </div>
+        </div>
+      )}
+
+      {walk && (
+        <div className="no-print border-b border-accent bg-accent-soft">
+          <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-2">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-muted">{t(`नमूना, ${Math.min(walkI, walkLines.length)} / ${walkLines.length}`, `Sample, ${Math.min(walkI, walkLines.length)} of ${walkLines.length}`)}</p>
+              <p className="truncate text-sm font-medium">
+                {walkI < walkLines.length ? t(`अगला: “${walkLines[walkI].hi}”`, `Next: “${walkLines[walkI].en}”`) : t("सब बातें हो गईं। बैठक बंद करें।", "All lines done. Close the meeting.")}
+              </p>
+            </div>
+            {walkI < walkLines.length ? (
+              <button onClick={walkNext} disabled={busy || !!question} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50">
+                {t("आगे", "Next")}<ChevronRight size={16} />
+              </button>
+            ) : (
+              <button onClick={() => router.push("/")} className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-sm font-medium"><X size={16} />{t("बंद", "Exit")}</button>
+            )}
           </div>
         </div>
       )}

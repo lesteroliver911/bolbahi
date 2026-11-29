@@ -20,9 +20,9 @@ Use **Chrome** for live voice. Every other part of the app works in any browser.
 
 ## Try it in 2 minutes
 
-1. On the home screen, tap **नमूना बैठक चलाएँ / Play a sample meeting**. No microphone needed.
+1. On the home screen, under **Meeting, step by step**, tap **Play by itself**. No microphone needed. Or tap **Click through** to move the same sample along yourself with **Next**: the app stays quiet and every button works.
    It plays a full meeting: attendance, money for each member, a question when two members share a name ("सुनीता देवी या सुनीता कुमारी?"), a spoken correction, a new loan, and the cash count (₹50 short). It ends on the summary with every balance updated.
-2. Tap **सहायक वाली नमूना बैठक / Sample meeting with the assistant**. This time the app listens to the whole room: members chat about tea and the rain, the bookkeeper calls out the money, and the app writes only the entries, leaves out the chatter, asks when a name is unclear, and speaks up when the room moves on while Pooja's instalment is ₹50 short. Same books at the end.
+2. Under **Meeting with the assistant**, tap **Play by itself** or **Click through**. This time the app listens to the whole room: members chat about tea and the rain, the bookkeeper calls out the money, and the app writes only the entries, leaves out the chatter, asks when a name is unclear, and speaks up when the room moves on while Pooja's instalment is ₹50 short. Same books at the end.
 3. Tap **En** in the header (next to **अ** for Hindi) to see and hear everything in English.
 4. Tap **Start today's meeting**, then the mic, and say for example:
    - `गीता देवी नहीं आईं` or `Geeta Devi did not come` (attendance)

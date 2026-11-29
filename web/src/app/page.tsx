@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronRight, Ear, Mic, Play } from "lucide-react";
+import { ChevronRight, Ear, Mic, MousePointerClick, Play } from "lucide-react";
 import { Card, Cover, Label, Page } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Group, Health } from "@/lib/engine/types";
@@ -58,20 +58,29 @@ export default function Home() {
           <Label hi={S.startLive.hi} en={S.startLive.en} subHi="माइक दबाकर बोलिए" subEn="Tap the mic and speak" light />
         </Link>
 
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("नमूना आज़माएँ", "Try a sample")}</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{t("नमूना बैठक, माइक की ज़रूरत नहीं", "Sample meetings, no mic needed")}</p>
         <Card className="mb-6 divide-y divide-line overflow-hidden">
-          <Link href="/meeting?demo=1" className="flex min-h-16 items-center gap-3 px-4 py-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-warning"><Play size={18} fill="currentColor" /></span>
-            <span className="min-w-0 flex-1"><Label hi={S.playDemo.hi} en={S.playDemo.en} subHi="माइक की ज़रूरत नहीं" subEn="No mic needed" /></span>
-            <ChevronRight size={20} className="shrink-0 text-muted" />
-          </Link>
-          <Link href="/meeting?demo=assistant" className="flex min-h-16 items-center gap-3 px-4 py-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-bahi-soft text-bahi"><Ear size={20} /></span>
-            <span className="min-w-0 flex-1">
-              <Label hi="सहायक वाली नमूना बैठक" en="Sample meeting with the assistant" subHi="पूरी बैठक सुनता है, बातचीत छोड़ देता है" subEn="Listens to the whole room, leaves out the chatter" />
-            </span>
-            <ChevronRight size={20} className="shrink-0 text-muted" />
-          </Link>
+          {[
+            { mode: "1", walk: "walk", icon: <Play size={18} fill="currentColor" />, tone: "bg-accent-soft text-warning",
+              hi: "बोलकर भरी बैठक", en: "Meeting, step by step", subHi: "ऐप बताता है आगे क्या बोलना है", subEn: "The app tells her what to say next" },
+            { mode: "assistant", walk: "walk-assistant", icon: <Ear size={20} />, tone: "bg-bahi-soft text-bahi",
+              hi: "सहायक वाली बैठक", en: "Meeting with the assistant", subHi: "पूरी बैठक सुनता है, बातचीत छोड़ देता है", subEn: "Listens to the whole room, leaves out the chatter" },
+          ].map((x) => (
+            <div key={x.mode} className="px-4 py-3">
+              <div className="flex items-center gap-3">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${x.tone}`}>{x.icon}</span>
+                <span className="min-w-0 flex-1"><Label hi={x.hi} en={x.en} subHi={x.subHi} subEn={x.subEn} /></span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 pl-[52px]">
+                <Link href={`/meeting?demo=${x.walk}`} className="flex h-11 items-center justify-center gap-1.5 rounded-control bg-primary text-sm font-semibold text-white">
+                  <MousePointerClick size={16} />{t("क्लिक करके देखें", "Click through")}
+                </Link>
+                <Link href={`/meeting?demo=${x.mode}`} className="flex h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface text-sm font-medium">
+                  <Play size={15} />{t("अपने आप चलाएँ", "Play by itself")}
+                </Link>
+              </div>
+            </div>
+          ))}
         </Card>
 
         <Link href="/officer" className="flex min-h-16 items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
