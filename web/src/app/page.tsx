@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight, Ear, Mic } from "lucide-react";
-import { Card, Cover, Label, Page } from "@/components/ui";
+import { Card, Cover, Label, Logo, Page } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Group, Health } from "@/lib/engine/types";
 import { dateEn, dateHi, inr } from "@/lib/format";
@@ -24,7 +24,7 @@ export default function Home() {
   return (
     <>
       <Cover
-        kicker={t("बोल बही", "BolBahi")}
+        kicker={<Logo />}
         title={group ? t(group.name_hi, group.name_en) : "…"}
         sub={group ? `${t(group.village_hi, group.village_en)} · ${t(`${group.members.length} सदस्य`, `${group.members.length} members`)}` : ""}
       />

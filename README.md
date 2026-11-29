@@ -1,6 +1,8 @@
+<img src="docs/brand/bolbahi-mark.svg" width="72" alt="BolBahi logo">
+
 # BolBahi · बोल बही
 
-**Wispr Flow turns voice into text. BolBahi turns voice into records.**
+**Every rupee said out loud, written down right.**
 
 BolBahi is a voice-first record book for the bookkeeper of a women's Self-Help Group (SHG) in India. She speaks the meeting in Hindi (or English). Attendance, savings, instalments, interest, new loans, the cash-box count, the minutes and every member's balance fill themselves. Members can hear their own balance read aloud. Officers and banks see the group marked on the same 100-mark grading sheet a bank loan depends on, and a CSV arranged in LokOS meeting order.
 

@@ -17,7 +17,7 @@ export function Cover({ kicker, title, sub, back, right }: { kicker?: ReactNode;
   return (
     <header className="cover px-4 pb-4 pt-3">
       <div className="mx-auto max-w-md">
-        <div className="mb-1 flex min-h-9 items-center justify-between gap-3">
+        <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
           {back ? (
             <Link href={back} className="-ml-2 inline-flex h-10 items-center gap-1 rounded-control px-2 text-sm font-medium text-primary">
               <ArrowLeft size={18} /> {t("होम", "Home")}
@@ -109,5 +109,32 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
         </div>
       </div>
     </div>
+  );
+}
+
+/** The BolBahi mark: a bahi's cover and stitched spine, with a voice wave turning into ledger lines. */
+export function LogoMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      <rect width="64" height="64" rx="15" fill="#7a1f2b" />
+      <path d="M14 11v42" stroke="#e8a317" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="3.2 4.4" />
+      <g stroke="#fff" strokeWidth="4" strokeLinecap="round" fill="none">
+        <path d="M23 27.5v9" /><path d="M29.5 21v22" /><path d="M36 26v12" />
+        <path d="M42.5 25h10" /><path d="M42.5 32h7" /><path d="M42.5 39h10" />
+      </g>
+    </svg>
+  );
+}
+
+/** Mark plus the name in both scripts. */
+export function Logo() {
+  return (
+    <span className="flex items-center gap-2" aria-label="BolBahi, बोल बही">
+      <LogoMark size={30} />
+      <span className="leading-none">
+        <span className="block text-base font-bold tracking-tight text-ink">BolBahi</span>
+        <span className="block text-xs font-medium text-bahi">बोल बही</span>
+      </span>
+    </span>
   );
 }
